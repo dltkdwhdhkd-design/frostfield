@@ -236,4 +236,5 @@ def jelly():
         rg.append(normals(obj('g',vv,ff)))
     join(hs,'horn');join(rg,'gold')
     m=tube([(.075,.402,-.532),(.04,.378,-.541),(0,.37,-.545),(-.04,.378,-.541),(-.075,.402,-.532)],[(.004,.004),(.0085,.0085),(.0095,.0095),(.0085,.0085),(.004,.004)],(0,0,1),5,8,'mouth');export('jelly.glb')
-for f in (sys.argv[1:] or ['wizard','seal','gate','jelly']):globals()[f]()
+if __name__=="__main__":
+    for f in (sys.argv[1:] or ["seal","gate","jelly"]):globals()[f]()
