@@ -39,7 +39,7 @@ for(let j=0;j<CN;j++)for(let i=0;i<CN;i++){const x=(i/CN-.5)*W,z=(j/CN-.5)*W,n=f
   const h=gH(x,z),sh=sm(.95,.35,h);c=mix3(c,[206,182,128],sh);
   const sl=hyp(gH(x+.9,z)-gH(x-.9,z),gH(x,z+.9)-gH(x,z-.9))/1.8,rk=sm(.95,1.5,sl);c=mix3(c,mix3([116,110,112],[164,156,150],vn(x*.7,z*.7+h*.5)),rk);
   const cp=Math.max(1-sm(4,8,hyp(x-CAMP.x,z-CAMP.z)),1-sm(4.5,6.5,hyp(x-WELL.x,z-WELL.z)),(1-sm(10,16,Math.max(Math.abs(x-SUND.x),Math.abs(z-SUND.z))))*.75);c=mix3(c,[204,162,108],cp*.8);
-  let bare=1-sm(1.2,2.6,Math.min(segD(x,z,[COIL.x,COIL.z],[MILL.x-3,MILL.z]),segD(x,z,[-52.3,-77.7],[LEAK.x,LEAK.z])+.4,hyp(x-LEAK.x,z-LEAK.z)-1.4,hyp(x-GIANT.x+3,z-GIANT.z)-3.4,hyp(x-NEST.x,z-NEST.z)-4.4,hyp(x-LOOK.x,z-LOOK.z)-1.6,hyp((x-FALL.x)*.8,z+22)-3,...[...TPS,...CHESTS,...MURALS].map(t=>hyp(x-t.x,z-t.z)-.6),...FIRES.map(f=>hyp(x-f.x,z-f.z)-1.2)));c=mix3(c,[164,138,84],bare*.55);
+  let bare=1-sm(1.2,2.6,Math.min(segD(x,z,[COIL.x,COIL.z],[MILL.x-3,MILL.z]),segD(x,z,[-52.3,-77.7],[LEAK.x,LEAK.z])+.4,hyp(x-LEAK.x,z-LEAK.z)-1.4,hyp(x-GIANT.x+3,z-GIANT.z)-3.4,hyp(x-NEST.x,z-NEST.z)-4.4,hyp(x-LOOK.x,z-LOOK.z)-1.6,hyp((x-FALL.x)*.8,z+22)-3,segD(x,z,[FALL.x,-15],[FALL.x,-7])-1.7,...[...TPS,...CHESTS,...MURALS].map(t=>hyp(x-t.x,z-t.z)-.6),...FIRES.map(f=>hyp(x-f.x,z-f.z)-1.2)));c=mix3(c,[164,138,84],bare*.55);
   const l=clamp((1-p)*(1-sh)*(1-rk)*(1-cp)*(1-bare*.93))*(.5+.75*fbm(x*.09+9,z*.09+2));cd[k]=c[0];cd[k+1]=c[1];cd[k+2]=c[2];cd[k+3]=clamp(l)*255}
 export const dens=(x,z)=>cd[(clamp((z/W+.5)*CN|0,0,CN-1)*CN+clamp((x/W+.5)*CN|0,0,CN-1))*4+3]/255;
 const cT=tex(cd,CN,CN,T.RGBAFormat,T.UnsignedByteType,{colorSpace:T.SRGBColorSpace,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});
