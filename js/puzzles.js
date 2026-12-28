@@ -1,12 +1,13 @@
 // 봉인석 퍼즐: 규칙(방장이 계산)과 장치 모양
 // 0 호수 섬  1 바람 언덕  2 멈춘 방앗간  3 마른 우물  4 빛 거울 유적  5 잠든 돌거인
 import {T,V3,PI,TAU,clamp,lerp,rr,hyp,scene} from './base.js';
-import {gH,solid,SEALS,LAKE,FIRES,COIL,GAPS,LEAK,WELL,SUND,GIANT,toonM,part,sph,line,U,WL} from './world.js';
+import {gH,solid,SEALS,LAKE,FIRES,COIL,GAPS,LEAK,WELL,SUND,GIANT,toonM,toonP,kit,kitM,part,sph,line,U,WL} from './world.js';
 import {iceMat,flame,P as pt,mist,shards,cryG} from './fx.js';
 import {seals,grp} from './sites.js';
+import {MD,TX} from './models.js';
 export const NEED=5,SP=.77; // 관문을 여는 봉인석 수, 우물 물홈 높이
 const mp=(a,b)=>({x:SUND.x+(a-2)*5,z:SUND.z+(b-2)*5,a,b}),LAMP=mp(0,0),MIR=[mp(2,0),mp(2,2),mp(0,2),mp(4,0),mp(4,2)],GOAL=mp(0,4);
-const TH=[1,2,3],PLT=[-1.35,1.35,0].map(a=>({x:GIANT.x-Math.cos(a)*2.5,z:GIANT.z+Math.sin(a)*2.5,a}));
+const TH=[1,2,3],PLT=[-1.35,1.35,0].map(a=>{const r=a?2.75:1.75;return {x:GIANT.x-Math.cos(a)*r,z:GIANT.z+Math.sin(a)*r,a}});
 const SPT={x:WELL.x+4.7,z:WELL.z};
 export const freshP=()=>({shell:1,wood:[1,0,2],leak:0,well:0,plug:0,up:0,lamp:0,mir:[0,0,0,0,0],ang:[0,2,1,3,0],sun:0,heat:[0,0,0],plate:[1,1,1],wake:0});
 export const openS=(W,i)=>[!W.P.shell,true,!!W.mill,!!W.P.up,!!W.P.sun,!!W.P.wake][i];
@@ -14,7 +15,7 @@ export const openS=(W,i)=>[!W.P.shell,true,!!W.mill,!!W.P.up,!!W.P.sun,!!W.P.wak
 /* 마법이 닿는 것들. e: 반응하는 원소, ar: 조준이 붙는 크기 */
 const gy=(o,h)=>gH(o.x,o.z)+h;
 const TG=[{x:LAKE.x,z:LAKE.z,y:gy(LAKE,1.3),r:1.6,ar:1.7,e:[1],on:P=>P.shell},{...LEAK,y:gy(LEAK,.1),r:1.5,ar:0,e:[0,1]},{...WELL,y:gH(WELL.x+6,WELL.z)-.4,r:2.4,ar:2.3,e:[2],on:P=>!P.up},{...SPT,y:gH(SPT.x,SPT.z)+.4,r:1.1,ar:.6,e:[0,1],on:P=>!P.up},
- {...LAMP,y:gy(LAMP,1.7),r:1.1,ar:.8,e:[1,2]},...MIR.map(m=>({...m,y:gy(m,1.7),r:1,ar:1,e:[0,1,3]})),...PLT.map((p,i)=>({...p,y:gH(p.x,p.z)+[2.4,2.4,3][i],r:1.2,ar:1.15,e:[0,1,2],on:P=>P.plate[i]})),{x:GIANT.x-2.2,z:GIANT.z,y:gH(GIANT.x-2.2,GIANT.z)+3,r:2.6,ar:1.4,e:[3],on:P=>!P.wake&&!P.plate.some(q=>q)}];
+ {...LAMP,y:gy(LAMP,1.7),r:1.1,ar:.8,e:[1,2]},...MIR.map(m=>({...m,y:gy(m,1.7),r:1,ar:1,e:[0,1,3]})),...PLT.map((p,i)=>({...p,y:gH(p.x,p.z)+[3.3,3.3,3.2][i],r:1.2,ar:1.15,e:[0,1,2],on:P=>P.plate[i]})),{x:GIANT.x-2.2,z:GIANT.z,y:gH(GIANT.x-2.2,GIANT.z)+3,r:2.6,ar:1.4,e:[3],on:P=>!P.wake&&!P.plate.some(q=>q)}];
 const EX=[{...COIL,y:gy(COIL,1.4),ar:.9},...FIRES.map(f=>({...f,y:gy(f,.4),ar:.7})),...GAPS.map(g=>({...g,y:gy(g,.1),ar:.8}))];
 export const aimT=function*(W){for(const t of TG)if(t.ar&&(!t.on||t.on(W.P)))yield t;yield* EX};
 export function touchP(W,el,x,z,r,send){TG.forEach((t,i)=>{if(t.e.includes(el)&&(!t.on||t.on(W.P))&&hyp(t.x-x,t.z-z)<r+t.r)send(i,r>1.5?1:0)})}
@@ -39,7 +40,7 @@ export function trace(P){let [a,b]=[0,0],d=[1,0];const pts=[[0,0]];for(let n=0;n
   const m=MIR[best],q=P.ang[best];a=m.a;b=m.b;pts.push([a,b]);if(q===1)d=[d[1],d[0]];else if(q===3)d=[-d[1],-d[0]];else if(q===0?d[0]!==0:d[1]!==0){/* 날을 스쳐 지나간다 */}else d=[-d[0],-d[1]]}
  return {pts}}
 
-export const SAY={shell:'얼음이 녹아 봉인석이 드러났다. 돌아갈 길은 남아 있을까?',wood2:'장작의 얼음이 녹았다. 이제는 흠뻑 젖어 있다.',wood1:'김을 내며 장작이 말랐다.',leak1:'웅덩이가 얼었다.',leak0:'웅덩이의 얼음이 녹았다.',z3:'전기가 전선을 벗어나 물웅덩이로 새어 나간다.',over:'물이 옆 돌홈으로 쏟아져 나가 더 차오르지 않는다.',plug1:'돌홈이 얼음으로 막혔다.',plug0:'홈을 막은 얼음이 녹았다.',up:'봉인석이 물에 떠올랐다.',lamp:'등불에서 빛줄기가 뻗어 나온다.',mir:'빈 틀에 얼음이 끼어 거울처럼 빛난다.',mir0:'얼음 거울이 녹았다.',turn:'찌릿하더니 틀이 조금 돌아갔다.',sun:'빛이 봉인석에 닿자 돌벽이 내려간다.',weak:'김만 피어오른다. 이 조각은 덜 달궈졌다.',crack:'달궈진 돌이 갑자기 식어 쩍 갈라졌다.',heart:'갑옷이 모두 깨지고 멈춘 심장이 드러났다.',wake:'돌거인이 눈을 뜨고 손을 치운다.'};
+export const SAY={shell:'얼음이 녹아 봉인석이 드러났다. 돌아갈 길은 남아 있을까?',wood2:'장작의 얼음이 녹았다. 이제는 흠뻑 젖어 있다.',wood1:'김을 내며 장작이 말랐다.',leak1:'웅덩이가 얼었다.',leak0:'웅덩이의 얼음이 녹았다.',z3:'전기가 전선을 벗어나 물웅덩이로 새어 나간다.',over:'물이 옆 돌홈으로 쏟아져 나가 더 차오르지 않는다.',plug1:'돌홈이 얼음으로 막혔다.',plug0:'홈을 막은 얼음이 녹았다.',up:'봉인석이 물에 떠올랐다.',lamp:'등불에서 빛줄기가 뻗어 나온다.',mir:'빈 틀에 얼음이 끼어 거울처럼 빛난다.',mir0:'얼음 거울이 녹았다.',turn:'찌릿하더니 틀이 조금 돌아갔다.',sun:'빛이 봉인석에 닿자 돌벽이 내려간다.',weak:'김만 피어오른다. 이 조각은 덜 달궈졌다.',crack:'달궈진 돌이 갑자기 식어 쩍 갈라졌다.',heart:'갑옷이 모두 깨지고 멈춘 심장이 드러났다.',wake:'돌거인이 눈을 뜨고 봉인석을 내어 준다.'};
 /* 살펴보기, 실마리, 풀이 */
 export const TIPS=[
  ['섬 한가운데 봉인석이 얼음에 갇혀 있다. 물은 깊다.','물 위를 걸으려면 물이 단단해져야 합니다. 섬에 닿은 뒤에는 얼음을 없앨 방법도 필요합니다.','얼음 마법 E로 섬까지 길을 내고, 섬에서 봉인석에 불을 쏘세요. 돌아오는 길까지 녹이지 않게 조심하세요.'],
@@ -47,10 +48,10 @@ export const TIPS=[
  ['방아가 멈췄다. 전선은 두 군데가 끊겼고, 중간에 웅덩이로 뻗은 선이 있다.','구리 돌에 번개를 쏴 보고 전기가 어디로 가는지 보세요. 물은 전기를 옮기지만 얼음은 거의 옮기지 못합니다.','끊긴 두 곳은 물로 적시고, 옆 웅덩이는 얼리세요. 그다음 구리 돌에 번개를 쏘세요.'],
  ['깊은 우물 바닥에 봉인석이 나무 뗏목에 실려 있다.','나무는 물에 뜹니다. 그런데 물이 어느 높이에서 자꾸 새어 나갑니다.','우물에 물을 채우다가 옆 돌홈으로 물이 새면 홈을 얼려 막고 계속 채우세요.'],
  ['꺼진 등불과 빈 틀 다섯 개가 있다. 봉인석은 돌벽에 둘러싸여 있다.','등불을 켜면 빛이 곧게 나갑니다. 틀에 얼음을 끼우면 거울이 되고, 틀은 구리로 되어 있습니다.','얼음으로 거울을 만들고 번개로 틀을 돌려 빛을 꺾으세요. 거울 세 개면 봉인석까지 닿습니다. 필요 없는 거울은 불로 녹입니다.'],
- ['돌거인이 봉인석을 손으로 덮고 잠들었다. 두께가 다른 돌갑옷 세 조각을 둘렀다.','뜨거운 돌을 갑자기 식히면 갈라집니다. 두꺼울수록 더 뜨거워야 합니다.','갑옷에 불을 쏴 빛이 밝아지면 바로 물이나 얼음을 쏘세요. 얇은 것 한 번, 중간 두 번, 가슴은 세 번입니다. 다 깨지면 번개로 깨우세요.']];
+ ['돌거인이 봉인석을 지키다 잠들었다. 거인이 깨어나야 봉인석도 깨어난다. 두께가 다른 돌갑옷 세 조각을 둘렀다.','뜨거운 돌을 갑자기 식히면 갈라집니다. 두꺼울수록 더 뜨거워야 합니다.','갑옷에 불을 쏴 빛이 밝아지면 바로 물이나 얼음을 쏘세요. 얇은 것 한 번, 중간 두 번, 가슴은 세 번입니다. 다 깨지면 번개로 깨우세요.']];
 
 /* ───── 모양 ───── */
-const L=line(.03),stone=toonM('#a39a90'),stone2=toonM('#8b827a'),wood=toonM('#8a5c38'),dark=toonM('#4d3a2c'),copper=toonM('#cf7d42'),moss=toonM('#8fb52e'),glow=c=>new T.MeshBasicMaterial({color:c,transparent:true,blending:T.AdditiveBlending,depthWrite:false});
+const L=line(.03),stone=toonM('#a39a90'),stone2=toonM('#8b827a'),stone3=toonM('#9a8f86'),wood=toonM('#7f5f43'),dark=toonM('#4d3a2c'),copper=toonM('#cf7d42'),moss=toonM('#8fb52e'),glow=c=>new T.MeshBasicMaterial({color:c,transparent:true,blending:T.AdditiveBlending,depthWrite:false});
 const cr=(g,n,r,s,m)=>{for(let i=0;i<n;i++){const a=i/n*TAU+rr(-.2,.2),c=new T.Mesh(cryG,m);c.position.set(Math.cos(a)*r,-.1,Math.sin(a)*r);c.rotation.set(Math.sin(a)*.22,rr(0,6),-Math.cos(a)*.22);const k=s*rr(.75,1.2);c.scale.set(k*1.5,k,k*1.5);g.add(c)}};
 const iceS=iceMat(.72),iceA=iceMat(.85);
 /* 호수: 얼음 껍질 */
@@ -61,9 +62,9 @@ const iceW=FIRES.map(f=>{const g=grp(f.x,f.z);cr(g,7,.42,1.35,iceS);return g}),w
 const pud=new T.Mesh(new T.CircleGeometry(1.7,30).rotateX(-PI/2),new T.MeshBasicMaterial({color:'#2f7fa8',transparent:true,opacity:.78,depthWrite:false})),pudI=new T.Mesh(new T.CylinderGeometry(1.65,1.75,.16,11),iceA);{const y=gH(LEAK.x,LEAK.z);pud.position.set(LEAK.x,y+.09,LEAK.z);pudI.position.set(LEAK.x,y+.1,LEAK.z);scene.add(pud,pudI);const r=grp(LEAK.x,LEAK.z);part(r,new T.CylinderGeometry(.07,.09,1.5,8),copper,0,.6,0,L);part(r,sph(.15),copper,0,1.4,0,L)}
 /* 우물 */
 const wy=gH(WELL.x+6.5,WELL.z),wb=wy-4.3,wh=wy+1.15-wb,well=grp(WELL.x,WELL.z,wb),wmat=new T.ShaderMaterial({transparent:true,uniforms:U,vertexShader:'varying vec3 v;void main(){v=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(v,1.);}',fragmentShader:'varying vec3 v;uniform float t;uniform sampler2D nT;void main(){float a=texture2D(nT,v.xz*.16+t*.03).g,b=texture2D(nT,v.xz*.3-t*.04).r;gl_FragColor=vec4(pow(mix(vec3(.02,.30,.42),vec3(.35,.85,.95),smoothstep(.45,.75,a*.6+b*.4)),vec3(1./2.2)),.88);}'}),wat=new T.Mesh(new T.CircleGeometry(2.62,32).rotateX(-PI/2),wmat);
-{const prof=[[2.6,-.3],[2.6,wh],[3.15,wh+.02],[3.2,wh-.35],[3,wh-.4],[3.1,wh-1.1],[5,wh-1.12],[5.1,wh-1.4]].map(p=>new T.Vector2(...p));const g=new T.LatheGeometry(prof.reverse(),24),m=toonM('#9b9288',{side:T.DoubleSide}),w=part(well,g,m,0,0,0,null);w.receiveShadow=true;
- for(let i=0;i<13;i++){const a=(i+.5)/13*TAU,q=part(well,new T.BoxGeometry(.72,.42,1.45),i%3?stone:stone2,Math.cos(a)*2.95,wh+.1,Math.sin(a)*2.95,L);q.rotation.y=-a+PI/2;q.rotation.order='YXZ';q.scale.set(.96,1,.55)}
- for(const s of [-1,1]){part(well,new T.CylinderGeometry(.13,.16,3.4,8),wood,0,wh+1.6,s*2.95,L)}const rf=part(well,new T.CylinderGeometry(0,3.2,1.5,4,1).rotateY(PI/4).scale(.8,1,1.2),toonM('#b9854a'),0,wh+4,0,L);rf.castShadow=true;
+{const prof=[[2.6,-.3],[2.6,wh],[3.15,wh+.02],[3.2,wh-.35],[3,wh-.4],[3.1,wh-1.1],[5,wh-1.12],[5.1,wh-1.4]].map(p=>new T.Vector2(...p));const g=new T.LatheGeometry(prof.reverse(),24),m=toonM('#7d746e',{side:T.DoubleSide}),w=part(well,g,m,0,0,0,null);w.receiveShadow=true;
+ for(let j=0;j<3;j++)for(let i=0;i<16;i++){const a=(i+(j%2)*.5)/16*TAU,q=part(well,new T.BoxGeometry(1.17+.03*(i%2),.43,.62),[stone,stone2,stone3][(i*5+j*3)%3],Math.cos(a)*2.98,wh-.86+j*.45,Math.sin(a)*2.98,L);q.rotation.y=-a+PI/2;if((i*7+j)%11===0)part(well,sph(.28,1.4,.5,1,10),moss,Math.cos(a)*3.1,wh-.62+j*.45,Math.sin(a)*3.1,null)}
+ for(const s of [-1,1]){part(well,new T.CylinderGeometry(.13,.16,3.4,8),wood,0,wh+1.6,s*2.95,L)}{const sm=toonM('#b98a58',{map:TX.shingle},{},toonP);for(const k of [-1,1]){const g=new T.BoxGeometry(3,.16,7.4),u=g.attributes.uv,p=g.attributes.position;for(let i=0;i<u.count;i++)u.setXY(i,p.getZ(i)/2.4,-p.getX(i)*k/2.4);const q=part(well,g,sm,k*1.12,wh+3.75,0,L);q.rotation.z=-k*.72}part(well,new T.CylinderGeometry(.17,.17,7.5,10).rotateX(PI/2),wood,0,wh+4.72,0,L);for(const z of [-2.95,2.95])for(const k of [-1,1]){const q=part(well,new T.BoxGeometry(.2,1.9,.2),wood,k*.7,wh+3.25,z,L);q.rotation.z=k*.85}part(well,new T.CylinderGeometry(.16,.16,6.2,10).rotateX(PI/2),wood,0,wh+2.5,0,L);part(well,new T.CylinderGeometry(.27,.27,1.4,12).rotateX(PI/2),toonM('#cfa96a'),0,wh+2.5,0,L)}
  part(well,new T.CircleGeometry(2.7,24).rotateX(-PI/2),dark,0,.02,0,null);part(well,new T.BoxGeometry(2.3,.22,.95),stone2,3.9,wh-.86,0,L);for(const s of [-1,1])part(well,new T.BoxGeometry(2.3,.34,.2),stone,3.9,wh-.68,s*.46,L);well.add(wat);
  for(let i=0;i<18;i++){const a=i/18*TAU;solid(WELL.x+Math.cos(a)*2.9,WELL.z+Math.sin(a)*2.9,.62,12,.1)}}
 const plug=grp(WELL.x+4.6,WELL.z,wy+.2);cr(plug,6,.3,.9,iceS);cr(plug,1,0,1.15,iceS);
@@ -80,13 +81,13 @@ const slab=grp(SEALS[4].x,SEALS[4].z);for(let i=0;i<9;i++){const a=i/9*TAU,q=par
 /* 돌거인 */
 const gi=grp(GIANT.x,GIANT.z);gi.rotation.y=-PI/2;const gm=toonM('#978e84'),gb=new T.Group;gi.add(gb); // 앞은 +z
 const lump=(r,sx,sy,sz,sd)=>{const g=new T.IcosahedronGeometry(r,3),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=1+.07*Math.sin(x*3.1+sd)+.06*Math.sin(y*4+sd*2)+.05*Math.sin(z*3.7-sd);p.setXYZ(i,x*k*sx,y*k*sy,z*k*sz)}g.computeVertexNormals();return g};
-part(gb,lump(2.3,1.08,1,.95,1),gm,0,2,-.1,L);const gh=new T.Group;gh.position.set(0,4.1,.6);gb.add(gh);part(gh,lump(1.05,1.15,.92,1,3),gm,0,.3,0,L);part(gh,lump(.42,2,.42,.7,5),stone2,0,.62,.78,L);part(gh,lump(.2,1,1,1,2),stone2,0,.2,1.05,null);
-const eyC=new T.MeshBasicMaterial({color:'#3a3230'}),eys=[-1,1].map(s=>{const e=part(gh,sph(.17,1,1,.5,12),eyC,s*.42,.33,.93,null);e.scale.y=.16;return e});part(gh,new T.TorusGeometry(.22,.035,6,14,PI).rotateZ(PI),dark,0,-.08,1.0,null);
-for(const [x,y,z,r] of [[-.9,4,-.9,.8],[.7,4.2,-.7,.7],[0,4.4,-1.2,.9],[1.6,3.2,-.8,.6],[-1.7,3,-.6,.55]])part(gb,sph(r,1.3,.5,1.2,14),moss,x,y-.25,z,L);part(gb,new T.CylinderGeometry(.09,.14,1.1,7),wood,.2,4.8,-1.2,L);part(gb,sph(.62,1.1,.85,1.1,14),toonM('#6fa02c'),.2,5.6,-1.2,L);
-const arms=[-1,1].map(s=>{const a=new T.Group;a.position.set(s*2.15,2.9,.2);gb.add(a);part(a,lump(.8,1,1,1,s+4),gm,0,0,0,L);const f=part(a,new T.CapsuleGeometry(.5,1.6,5,12),gm,-s*.55,-.9,1.35,L);f.rotation.set(-1.05,0,s*.38);part(a,lump(.72,1.05,.7,1.25,s+8),stone2,-s*1.35,-1.35,2.75,L);return a});for(const s of [-1,1])part(gb,lump(.85,1,.75,1.5,s+2),gm,s*1.35,.45,1.5,L);
-const heart=new T.Mesh(new T.OctahedronGeometry(.42).scale(.85,1.2,.6),iceMat(1,[.2,.18,.1],[.4,.36,.2],0)),heartOn=iceMat(1,[.6,.4,.05],[1.8,1.4,.4],.5),heartOff=heart.material;heart.position.set(0,3,2);gb.add(heart);
-const plM=TH.map(()=>toonM('#6f665f')),plates=PLT.map((p,i)=>{const g=new T.Group;g.position.set(p.x-GIANT.x,0,p.z-GIANT.z).applyAxisAngle(new V3(0,1,0),PI/2);g.position.y=[2.4,2.4,3][i];g.rotation.y=Math.atan2(g.position.x,g.position.z);gb.add(g);const d=.16+.17*i;part(g,lump(1.02,1,1.05,d,i+6),plM[i],0,0,.02,L);for(let k=0;k<=i;k++)part(g,sph(.09,1,1,.6,8),copper,(k-i/2)*.34,.72,d*.95,null);return {g,k:1}});
-solid(GIANT.x,GIANT.z,2.35,7);for(const s of [-1,1])solid(GIANT.x-1.5,GIANT.z+s*1.5,1,3);
+const GM=MD.giant,gs=toonM('#e2dad4',{map:TX.giant},{},toonP),GL=line(.045);part(gb,GM.body,gs,0,0,0,GL);const gh=new T.Group;gh.position.set(0,3.9,.4);gb.add(gh);part(gh,GM.head,gs,0,-3.9,-.4,GL);
+part(gb,kit(GM,'',{trunk:'#9a6a3e'}),kitM,0,0,0,GL);{const all=kit(GM,'',{moss:'#86a821',leaf:'#7fa51f'});part(gb,all,kitM,0,0,0,line(.03))}
+const eyC=new T.MeshBasicMaterial({color:'#3a3230'}),eys=[-1,1].map(s=>part(gh,sph(.20,1.05,1.25,.35,14),eyC,s*.60+.03,.40,1.26,null));
+const arms=[-1,1].map(s=>{const a=new T.Group;a.position.set(s*1.95,3.9,-.45);gb.add(a);part(a,s<0?GM.armR:GM.armL,gs,0,0,0,GL);return a});
+const heart=new T.Mesh(new T.OctahedronGeometry(.42).scale(.85,1.2,.6),iceMat(1,[.2,.18,.1],[.4,.36,.2],0)),heartOn=iceMat(1,[.6,.4,.05],[1.8,1.4,.4],.5),heartOff=heart.material;heart.scale.setScalar(1.15);heart.position.set(0,3.15,1.12);gb.add(heart);
+const plM=TH.map(()=>toonM('#5a5157')),plates=PLT.map((p,i)=>{const g=new T.Group;g.position.set(p.x-GIANT.x,0,p.z-GIANT.z).applyAxisAngle(new V3(0,1,0),PI/2);g.position.y=[3.3,3.3,3.2][i];g.rotation.y=Math.atan2(g.position.x,g.position.z);gb.add(g);const d=.16+.17*i;part(g,lump(1.02,1,1.05,d,i+6),plM[i],0,0,.02,L);for(let k=0;k<=i;k++)part(g,sph(.09,1,1,.6,8),copper,(k-i/2)*.34,.72,d*.95,null);return {g,k:1}});
+solid(GIANT.x+.6,GIANT.z,2.7,7,5.4);for(const s of [-1,1]){solid(GIANT.x-1.9,GIANT.z+s*1.2,1.2,3.4,1.2);solid(GIANT.x-.4,GIANT.z+s*1.9,1.1,3.6,2)}
 
 /* ───── 움직임 ───── */
 let lv=0,sl=0,wk=0,tr='',lp=0;const col=new T.Color,HOT=[[0,0,0],[.55,.1,0],[1.05,.36,.02],[1.5,1,.45]];
@@ -102,7 +103,7 @@ export function puzTick(dt,time,W){const P=W.P,k=clamp(dt*3);
  const key=P.lamp+P.mir.join('')+P.ang.join('');if(key!==tr){tr=key;const p=P.lamp?trace(P).pts:[];segs.forEach((g,i)=>{g.visible=i<p.length-1;if(!g.visible)return;const w=q=>new V3(SUND.x+(q[0]-2)*5,beamY,SUND.z+(q[1]-2)*5),a=w(p[i]),b=w(p[i+1]);g.position.copy(a);g.lookAt(b);g.scale.set(1,1,a.distanceTo(b))})}bM2.opacity=.32+.08*Math.sin(time*5);
  sl=lerp(sl,P.sun?-3.6:0,clamp(dt*.9));slab.position.y=gH(slab.position.x,slab.position.z)+sl;
  // 돌거인
- wk=lerp(wk,P.wake,clamp(dt*1.4));gb.position.y=wk*.25+Math.sin(time*(P.wake?2:1))*.03;gh.rotation.x=lerp(.3,-.05,wk);arms.forEach((a,i)=>{a.rotation.x=-wk*1.15;a.rotation.z=(i?1:-1)*wk*.35});eys.forEach(e=>e.scale.y=lerp(.16,1.1,wk));eyC.color.setRGB(.23+wk*1.3,.2+wk*1.1,.19+wk*.3);heart.material=P.wake?heartOn:heartOff;
+ wk=lerp(wk,P.wake,clamp(dt*1.4));gb.position.y=wk*.25+Math.sin(time*(P.wake?2:1))*.03;gh.rotation.x=lerp(0,-.16,wk);arms.forEach((a,i)=>{a.rotation.x=-wk*.75;a.rotation.z=(i?1:-1)*wk*.30});eys.forEach(e=>{e.visible=wk>.05;e.scale.setScalar(Math.max(.01,wk))});eyC.color.setRGB(.23+wk*1.3,.2+wk*1.1,.19+wk*.3);heart.material=P.wake?heartOn:heartOff;
  plates.forEach((p,i)=>{if(p.k&&!P.plate[i]){const v=p.g.getWorldPosition(new V3);shards(v.x,v.y,v.z,46,6,[.6,.52,.45]);mist(v.x,v.y,v.z,10,.8,.3)}p.k=P.plate[i];p.g.visible=!!P.plate[i];const h=P.heat[i],n=Math.floor(h),f=h-n,a=HOT[n],b=HOT[Math.min(3,n+1)];plM[i].emissive.setRGB(lerp(a[0],b[0],f),lerp(a[1],b[1],f),lerp(a[2],b[2],f));if(h>.2&&Math.random()<dt*h*5){const v=p.g.getWorldPosition(new V3);pt(v.x+rr(-.5,.5),v.y+rr(-.3,.6),v.z+rr(-.5,.5),0,rr(.6,1.4),0,rr(.05,.12),.7,[1.5,.6,.1])}})}
 /* 막힌 봉인석에 다가가면 밀어낸다 */
 export function blockP(W,m){for(const [i,r] of [[2,2.5],[4,2.7]])if(!openS(W,i)){const s=SEALS[i],d=hyp(m.x-s.x,m.z-s.z);if(d<r&&d>.01){m.x=s.x+(m.x-s.x)/d*r;m.z=s.z+(m.z-s.z)/d*r}}const d=hyp(m.x-WELL.x,m.z-WELL.z);if(d<2.6){m.x=WELL.x+5;m.z=WELL.z+3}}

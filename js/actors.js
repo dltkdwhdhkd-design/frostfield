@@ -1,7 +1,7 @@
 // 마법사와 젤리 (임시 모양. 나중에 그림을 받아 만든 모델로 바꾼다)
 import {T,V3,PI,TAU,clamp,lerp,sm,rr,H,hyp,scene,cam,EL} from './base.js';
 import {MD,TX} from './models.js';
-import {toonM,toonF,toonP,line,LINE,part,sph,xf,ZERO} from './world.js';
+import {kit,kitM,toonM,toonF,toonP,line,LINE,part,sph,xf,ZERO} from './world.js';
 import {iceMat} from './fx.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const PAL=[{hat:'#2b7a80',hair:'#7c4a33',scarf:'#bd4a3f',band:'#dda43c',shirt:'#dccdb0',shirt2:'#c9b48c',skin:'#f2b384',wood:'#c98a35',cloth:'#1f6f66',gold:'#e8ac30'},{hat:'#b0403a',hair:'#463b3e',band:'#dfa540',glove:'#cf9034',shirt:'#dccdb0',shirt2:'#cbb890',skin:'#e8985a',wood:'#40353a',cloth:'#b8382b',gold:'#e8ac30'},{hat:'#2a4c8c',hair:'#a19a96',band:'#6fb9cf',shirt:'#dccfb4',shirt2:'#c8b792',skin:'#f4bd90',wood:'#b99c78',cloth:'#2b4670',gold:'#e8ac30',wave:'#2c7ea8',foam:'#93e0e4'},{hat:'#662c46',hair:'#733f7a',band:'#e0b02c',strap:'#7d4a26',lens:'#62cfe0',skin:'#f2b488',wood:'#a5622f',cloth:'#6b2f5d',gold:'#de8a4e'}];
@@ -40,10 +40,11 @@ const jelF=s=>{toonF(s);s.fragmentShader=s.fragmentShader.replace('float rim=pow
 const JM=MD.jelly,jelG=JM.body;
 const blkG=(()=>{const g=new T.IcosahedronGeometry(.74,1),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=.86+.34*H(Math.round(x*50),Math.round(y*50+z*31));p.setXYZ(i,x*k,Math.max(y*k*.95,-.42)+.42,z*k)}return g})();
 const COL=['#ee6a14','#f07c1c','#ea5a2a','#ee7416'],gold=toonM('#f0b545'),dk=new T.MeshBasicMaterial({color:'#3a1712'}),wt=new T.MeshBasicMaterial({color:'#fff'}),bl=new T.MeshBasicMaterial({color:'#ff5f6d',transparent:true,opacity:.55}),mo=new T.MeshBasicMaterial({color:'#5a2016'}),bb=new T.MeshBasicMaterial({color:'#ffe9b8',transparent:true,opacity:.6}),blkM=iceMat(.62),LB=line(.008),LJ=line(.013);
-export function mkJelly(type,id){const big=type===2,g=new T.Group,uI={value:0},b=new T.Group,c=big?'#e85c1a':type===1?'#4fa8e8':COL[id%4],m=toonM(c,{},{iceK:uI},jelF);part(b,jelG,m,0,0,0,big?LB:LJ);const ey=[],hm=toonM(type===1?'#d9f3ff':'#fff0cf',{},{iceK:uI});
+const splashG=kit(MD.camp,'splash',{water:'#8fd6f2'}),crownG=kit(MD.camp,'crown',{gold:'#e6a72e',ruby:'#c4202c'}),hm2=toonM('#d8f3ff',{vertexColors:true});
+export function mkJelly(type,id){const big=type===2,g=new T.Group,uI={value:0},b=new T.Group,c=big?'#e85c1a':type===1?'#4fa8e8':COL[id%4],m=toonM(c,{},{iceK:uI},jelF);part(b,jelG,m,0,0,0,big?LB:LJ);const ey=[],hm=toonM('#f3e3c2',{},{iceK:uI});
  for(const s of [-1,1]){const e=part(b,sph(.066,1,1.36,.4,16),dk,s*.195,.5,-.476,null);e.rotation.y=-s*.38;part(e,sph(.024,1,1.15,.6,8),wt,.018,.04,-.02,null);part(e,sph(.012,1,1,.6,8),wt,-.02,-.035,-.023,null);ey.push(e);part(b,sph(.064,1.15,.85,.25,14),bl,s*.285,.385,-.462,null).rotation.y=-s*.58}
- if(type!==1){part(b,JM.horn,hm,0,0,0,big?LB:LJ);part(b,JM.gold,gold,0,0,0,null)}
- if(type===1)for(let i=0;i<5;i++){const a=i/5*TAU;part(b,sph(.055,1,1.5,1,10),hm,Math.cos(a)*.15,.9,Math.sin(a)*.15)}
+ {part(b,JM.horn,hm,0,0,0,big?LB:LJ);part(b,JM.gold,gold,0,0,0,null)}
+ if(type===1){const q=part(b,splashG,hm2,0,.80,0,LJ);q.scale.setScalar(1.25)}
  part(b,JM.mouth,mo,0,0,0,null);for(const [x,y,z,r] of [[.35,.24,-.435,.024],[.41,.2,-.38,.015],[-.38,.27,-.41,.017],[-.33,.2,-.455,.022],[.1,.3,.54,.024],[-.2,.24,.52,.017]])part(b,sph(r,1,1,.4,10),bb,x,y,z,null);
- if(big){for(let i=0;i<7;i++){const a=i/7*TAU,q=part(b,new T.ConeGeometry(.055,.2,5),TM_('#ffd763'),Math.cos(a)*.2,.94,Math.sin(a)*.2);q.rotation.set(Math.sin(a)*.25,0,-Math.cos(a)*.25)}part(b,new T.TorusGeometry(.2,.04,8,20).rotateX(PI/2),TM_('#ffd763'),0,.86,0)}
+ if(big){const q=part(b,crownG,kitM,0,.80,.02,LB);q.scale.setScalar(1.15);q.rotation.x=-.06}
  const blk=new T.Mesh(blkG,blkM);blk.visible=false;blk.rotation.y=rr(0,6);g.add(b,blk);g.scale.setScalar(.01);scene.add(g);return {g,b,blk,uI,ey,m,col:new T.Color(c)}}

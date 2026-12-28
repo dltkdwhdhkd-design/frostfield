@@ -1,6 +1,6 @@
 // 봉인석, 방앗간, 모닥불, 관문, 야영지
 import {T,V3,PI,TAU,clamp,lerp,rr,hyp,scene,cam} from './base.js';
-import {solid,gH,FIRES,COIL,GAPS,LEAK,SEALS,MILL,GATE,DRAFT,MESA,CAMP,toonM,toonP,part,sph,line,U,WL} from './world.js';
+import {solid,gH,FIRES,COIL,GAPS,LEAK,SEALS,MILL,GATE,DRAFT,MESA,CAMP,toonM,toonP,kit,kitM,part,sph,line,U,WL} from './world.js';
 import {iceMat,beam,flame,P,mist,shards,bolt,flash} from './fx.js';
 import {MD,TX} from './models.js';
 const stone=toonM('#a89f99'),wood=toonM('#7d5a3b'),dark=toonM('#4d3a2c'),thatch=toonM('#cda453'),clay=toonM('#e3d2b0'),copper=toonM('#c4743a'),cloth=toonM('#d9c69c'),red=toonM('#b8503c'),L=line(.03);
@@ -11,9 +11,9 @@ const sealM=toonM('#ffffff',{map:TX.seal},{},toonP);
 export const seals=SEALS.map((s,i)=>{const g=grp(s.x,s.z);g.rotation.y=Math.atan2(-s.f[0],-s.f[1]);part(g,MD.seal.seal,sealM,0,-.06,0,L);part(g,MD.seal.seal_ring,stone,0,-.06,0,line(.014));
  const cg=MD.seal.crystal.clone().center(),c=new T.Mesh(cg,offM);c.position.set(0,1.565,-.27);g.add(c);const b=beam(s.x,g.position.y,s.z,'#6fc8ff',.9,70);return {g,c,b,name:s.n,y:g.position.y,done:0}});
 /* 방앗간 */
-const mill=grp(MILL.x,MILL.z,1.2);mill.rotation.y=.12;part(mill,new T.BoxGeometry(6,2.2,5),stone,0,1.1,0,L);part(mill,new T.BoxGeometry(5.6,2.2,4.6),clay,0,3.2,0,L);
-{const r=new T.CylinderGeometry(0,4.7,3.2,4,1).rotateY(PI/4).scale(1,1,.86);part(mill,r,thatch,0,5.8,0,L);for(const x of [-2.75,0,2.75])part(mill,new T.BoxGeometry(.22,2.2,.16),dark,x,3.2,2.33,null);part(mill,new T.BoxGeometry(5.8,.22,.16),dark,0,2.3,2.36,null)}
-const wheel=new T.Group;wheel.position.set(-.3,1.1,-3.6);mill.add(wheel);for(const z of [-.5,.5])part(wheel,new T.TorusGeometry(2.5,.12,6,28),wood,0,0,z,L);for(let i=0;i<12;i++){const a=i/12*TAU,p=part(wheel,new T.BoxGeometry(.8,.1,1.15),wood,Math.cos(a)*2.35,Math.sin(a)*2.35,0,null);p.rotation.z=a}for(let i=0;i<4;i++){const p=part(wheel,new T.BoxGeometry(4.9,.14,.14),dark,0,0,.5,null);p.rotation.z=i*PI/4}part(wheel,new T.CylinderGeometry(.24,.24,1.7,10).rotateX(PI/2),dark,0,0,.2,null);
+const mill=grp(MILL.x,MILL.z,1.1);mill.rotation.y=.12;const MM=MD.mill,PW={timber:'#8f6b45',rope:'#a9793f',wheelW:'#8c6741',wheelI:'#55525a'},tm=(c,t)=>toonM(c,{map:t},{},toonP);
+part(mill,MM.gable,tm('#e6dfda',TX.mill),0,0,0,L);part(mill,MM.walls,tm('#b3a49b',TX.wall),0,0,0,L);part(mill,MM.plinth,tm('#a99d95',TX.wall),0,0,0,L);part(mill,MM.thatch,tm('#e8ddc8',TX.thatch),0,0,0,L);part(mill,kit(MM,'',{timber:PW.timber,rope:PW.rope}),kitM,0,0,0,L);
+const wheel=new T.Group;wheel.position.set(-.3,1.2,-3.35);wheel.scale.set(1.1,1.1,1.1);mill.add(wheel);part(wheel,kit(MM,'',{wheelW:PW.wheelW,wheelI:PW.wheelI}),kitM,0,0,0,L);
 for(const o of [-1.7,0,1.7])solid(MILL.x+o,MILL.z-o*.12,2.5,6);for(const s of SEALS)solid(s.x,s.z,.75,4,2.3);solid(COIL.x,COIL.z,.6,2);
 /* 봉인석을 가둔 철창: 방아가 돌면 내려간다 */
 const cage=grp(SEALS[2].x,SEALS[2].z);for(let i=0;i<14;i++){const a=i/14*TAU;part(cage,new T.CylinderGeometry(.07,.07,3.2,6),copper,Math.cos(a)*2,1.6,Math.sin(a)*2,null)}for(const y of [.3,3.1])part(cage,new T.TorusGeometry(2,.09,6,28).rotateX(PI/2),copper,0,y,0,null);
@@ -29,8 +29,10 @@ const fires=FIRES.map(f=>{const g=grp(f.x,f.z);for(let i=0;i<5;i++){const a=i/5*
 const veil=new T.Mesh(new T.PlaneGeometry(6.9,9.9),new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{...U,a:{value:1}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 u;uniform float a,t;uniform sampler2D nT;void main(){float n=texture2D(nT,u*vec2(.7,.9)+vec2(t*.02,-t*.05)).r*.6+texture2D(nT,u*2.+t*.04).g*.4;float e=smoothstep(.0,.12,u.x)*smoothstep(1.,.88,u.x);vec2 p=(u-vec2(.5,.62))*vec2(2.,2.6);float top=1.-smoothstep(.85,1.,length(max(p,vec2(-9.,0.))));gl_FragColor=vec4(mix(vec3(.12,.4,.75),vec3(.7,1.,1.3),smoothstep(.45,.7,n)),(.35+.5*n)*e*top*a);}'}));veil.position.set(GATE.x,gH(GATE.x,GATE.z)+4.9,GATE.z);scene.add(veil);
 const gems=[[-4.32,7.7],[-2.92,10.3],[0,11.3],[2.92,10.3],[4.32,7.7]].map(([x,y])=>{const m=new T.Mesh(new T.OctahedronGeometry(.5).scale(.75,1.1,.75),offM);m.position.set(x,gH(0,GATE.z)-.12+y,GATE.z+1);scene.add(m);return m});
 /* 야영지 */
-{for(const [x,z,r] of [[-5,2,.6],[5.5,3.5,-.9]]){const g=grp(CAMP.x+x,CAMP.z+z);g.rotation.y=r;part(g,new T.CylinderGeometry(0,2.1,2.5,6,1,true),toonM('#d9c69c',{side:T.DoubleSide}),0,1.2,0,L);part(g,new T.CylinderGeometry(0,.55,.62,6),red,0,2.35,0,null);part(g,new T.PlaneGeometry(.9,1.5).rotateX(-.62),dark,0,.72,1.35,null)}
- const s=grp(CAMP.x+3.2,CAMP.z-3);s.name='fire';const b=grp(CAMP.x-2.6,CAMP.z-7);part(b,new T.BoxGeometry(.16,1.9,.16),dark,0,.9,0,null);part(b,new T.BoxGeometry(1.7,.42,.1),wood,.25,1.55,0,L);part(b,new T.BoxGeometry(1.4,.36,.1),wood,-.2,1.05,0,L)}
+{const CP=MD.camp,tent=kit(CP,'tent',{cloth:'#256f70',flap:'#ddcda8',gold:'#dba43a',wood:'#80603f',rope:'#c4a878'}),sign=kit(CP,'sign',{wood:'#8c6842',iron:'#5d5a60'}),log=kit(CP,'log',{wood:'#6f5540',cut:'#d6a467'});
+ for(const [x,z,r] of [[-5.2,2,-1.05],[6.4,3.6,.42]]){const g=grp(CAMP.x+x,CAMP.z+z);g.rotation.y=r+PI;part(g,tent,kitM,0,0,0,line(.018));solid(CAMP.x+x,CAMP.z+z,1.5,2.2)}
+ const s=grp(CAMP.x+3.2,CAMP.z-3);s.name='fire';const b=grp(CAMP.x-2.6,CAMP.z-7);b.rotation.y=.25;part(b,sign,kitM,0,0,0,line(.016));solid(CAMP.x-2.6,CAMP.z-7,.25,2);
+ for(const [x,z,r] of [[3.6,-.7,.1],[5.6,-3.2,1.6]]){const l=grp(CAMP.x+x,CAMP.z+z);l.rotation.y=r;part(l,log,kitM,0,0,0,line(.014))}}
 export const ups=[]; // 상승 기류 {x,z,r,top,t}
 const hill={x:DRAFT.x,z:DRAFT.z,r:DRAFT.r,top:MESA.top+5,t:0};let cageY=0,spin=0,zap=null;
 export function zapWire(k,done){zap={t:0,k,done}}
