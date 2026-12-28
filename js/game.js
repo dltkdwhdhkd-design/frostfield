@@ -11,7 +11,7 @@ import {S,audio,mute,A,wake} from './audio.js';
 import {Net} from './net.js';
 import {startWatch,watchTick} from './watch.js';
 import * as LB from './lobby.js';
-const TV=params.has('teacher'); // 교사용 중계 화면
+const TV=params.has('teacher')||(()=>{try{return sessionStorage.getItem('ff-tv')==='1'}catch{return false}})(); // 교사용 화면. 주소는 그대로 두고 이 탭에만 기억한다
 const {gH,floorAt,paint,at,FROST,WET,CHAR,WL,SEALS,FIRES,GAPS,COIL,CAMP,GATE,ARENA}=K,o2=ov.getContext('2d'),r2=v=>Math.round(v*100)/100;
 
 /* ───── 마법 ───── */
@@ -318,6 +318,6 @@ $('make').onclick=async()=>{busy(true);$('err').textContent='방을 만드는 �
 $('join').onclick=async()=>{const c=$('code').value.trim();if(!/^\d{4}$/.test(c))return err('네 자리 방 번호를 적어 주세요.');busy(true);$('err').textContent='방을 찾는 중입니다. 최대 15초쯤 걸립니다.';const n=nick(),hi={n,e:pick,l:me.lk,sid:LB.sid()};audio();net=new Net;wire();try{const m=await net.join(c,hi);if(m[0]==='class'){const q=net;net=null;busy(false);$('err').textContent='';return LB.enter(lobApi,q,c,hi,m)}host=false;room=c;me.pid=m[1];setEl(m[2]);begin();onMsg(null,m[4]);roster(m[3]);if(m[2]!==pick)hint(`${EL[pick].n}은 친구가 먼저 골라서 ${EL[m[2]].n} 마법을 받았습니다.`,5)}catch(e){net=null;host=true;err(e.message)}};
 $('code').onkeydown=e=>{if(e.key==='Enter')$('join').click()};addEventListener('beforeunload',()=>net?.close());
 
-{const q=$('qual').value;q==='auto'?setQ(touch?1:3,true):setQ(+q,false)}setPick(0);skUI();busy(false);$('load').remove();{const s=LB.saved();if(!TV&&s&&(!params.get('r')||params.get('r')===s.c)){$('name').value=s.n;$('code').value=s.c;setPick(s.e|0);$('join').click();LB.forget()}}$('tlink').onclick=e=>{e.preventDefault();const u=new URL(location.href);u.searchParams.delete('r');u.searchParams.set('teacher','');location.href=u};if(TV){play=true;$('title').style.display='none';$('hud').classList.add('on');document.body.classList.add('play','watch');awake();startWatch(tvApi)}$('title').classList.remove('wait');
+{const q=$('qual').value;q==='auto'?setQ(touch?1:3,true):setQ(+q,false)}setPick(0);skUI();busy(false);$('load').remove();{const s=LB.saved();if(!TV&&s&&(!params.get('r')||params.get('r')===s.c)){$('name').value=s.n;$('code').value=s.c;setPick(s.e|0);$('join').click();LB.forget()}}$('tmake').onclick=()=>{try{sessionStorage.setItem('ff-tv','1');location.reload()}catch{location.search='?teacher'}};if(TV){play=true;$('title').style.display='none';$('hud').classList.add('on');document.body.classList.add('play','watch');awake();startWatch(tvApi)}$('title').classList.remove('wait');
 if(params.has('debug')||self.TEST)self.G={tv:tvApi,watchTick,tvF:()=>tvF,cam,hero:()=>hero,tick:step,camera,draw,hud,use,me,foes,team,W:()=>W,set:o=>{if('yaw'in o)yaw=o.yaw;if('pit'in o)pit=o.pit;if('first'in o)first=o.first;if('free'in o)free=o.free},keys,begin,setEl,ev,net:()=>net,host:()=>host,hostHit,gH,ups,pals,SEALS,hintT:()=>$('hint').textContent,mkFoe,K,X,Q,setQ,ren,joy,outlines,opened,openMap,teleport,wear,explore,zone:()=>zone,boss:()=>boss,later};
 if(!self.TEST)requestAnimationFrame(frame);
