@@ -1,0 +1,25 @@
+// 학생 쪽 수업 방: 선생님이 연 방에 들어가 모둠을 고르고 시작을 기다린다.
+// 놀이가 시작된 뒤에도 선생님과 연결을 이어 두어, 방장이 나가면 새 방장을 안내받는다.
+import {$,EL} from './base.js';
+import {Net} from './net.js';
+const rid=()=>Math.random().toString(36).slice(2,10),mem={get(k){try{return sessionStorage.getItem(k)}catch{}},set(k,v){try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch{}}};
+export const sid=()=>{let s=mem.get('ff-sid');if(!s)mem.set('ff-sid',s=rid());return s};
+export const saved=()=>{try{return JSON.parse(mem.get('ff-class'))}catch{}};
+addEventListener('pagehide',()=>lob?.close());
+export const forget=()=>mem.set('ff-class',null); // 들어가지 못하면 다음번에는 첫 화면부터
+let lob=null,api=null,my=null,code='',L=null,me=-1,cur=null,host=0,gone=false;
+const wait=t=>new Promise(r=>setTimeout(r,t)),stat=t=>$('lbs').textContent=t;
+const mine=()=>L?.m.find(q=>q[0]===me),hook=n=>n.on={msg:(l,m)=>got(m),join(){},leave(){},lost:again,note(){}};
+export function enter(a,net,c,hello,m){api=a;lob=net;code=c;my=hello;gone=false;mem.set('ff-class',JSON.stringify({c,n:hello.n,e:hello.e}));hook(net);$('title').style.display='none';$('lobby').hidden=false;apply(m[1]);lob.tell(['in'])}
+export const inClass=()=>!!lob||!!L&&!gone;
+async function again(){if(gone)return;stat('선생님 화면과 연결이 끊겨 다시 잇는 중입니다.');while(!gone){await wait(2500);const n=new Net;hook(n);try{const m=await n.join(code,{...my,g:mine()?.[3]||0,cur,host});if(m[0]!=='class'){n.close();continue}lob=n;apply(m[1]);n.tell(['in']);return}catch{}}}
+function got(m){const k=m[0];if(k==='lb')apply(m[1]);if(k==='go')go(m[1]);if(k==='no')stat(m[1]);if(k==='home'){gone=true;lob.close();location.reload()}if(k==='kick'){gone=true;mem.set('ff-class',null);mem.set('ff-sid',null);lob.close();location.href=location.pathname}}
+async function go(o){if(o.code===cur&&!o.again)return;cur=o.code;host=o.host?1:0;$('lobby').hidden=true;const c=cur,ok=await api.party(o);if(c!==cur)return;if(ok)host?lob.tell(['ready',c]):0;else if(ok===false){cur=null;lob.tell(['lost',c])}}
+/* 같이 놀던 방이 끊겼다: 선생님 화면에 새 방장을 물어본다 */
+export function partyLost(){const c=cur;cur=null;lob?.tell(['lost',c]);const t=setInterval(()=>{if(cur||gone)return clearInterval(t);lob?.tell(['lost',c])},4000)}
+function apply(o){if(o.i!=null)me=o.i;L={...o,i:undefined};const q=mine();if(q){my.e=q[2];mem.set('ff-class',JSON.stringify({c:code,n:my.n,e:q[2]}));api.el(q[2])}api.hold(!!o.h);if(!$('lobby').hidden)draw()}
+export const newEl=e=>lob?.tell(['le',e]);
+function draw(){const q=mine(),g=q?.[3]||0;$('lbc').textContent=code;const box=$('lbg');box.textContent='';
+ for(let i=1;i<=L.n;i++){const u=L.m.filter(p=>p[3]===i),b=document.createElement('button');b.className=i===g?'on':'';b.disabled=i!==g&&u.length>=4;b.setAttribute('aria-pressed',i===g);const h=document.createElement('b');h.textContent=`${i}모둠`;const n=document.createElement('small');n.textContent=`${u.length} / 4`;b.append(h,n);for(const p of u){const s=document.createElement('span');s.textContent=p[1];s.style.setProperty('--c',EL[p[2]].c);if(p[0]===me)s.className='me';if(!p[4])s.style.opacity=.45;b.append(s)}b.onclick=()=>{api.full();if(i!==g)lob.tell(['g',i])};box.append(b)}
+ const used=g?L.m.filter(p=>p[3]===g&&p[0]!==me).map(p=>p[2]):[];$('lbe').innerHTML=EL.map((e,i)=>`<button data-e="${i}" style="--c:${e.c}" aria-pressed="${q?.[2]===i}" ${used.includes(i)?'disabled':''}>${e.n}</button>`).join('');$('lbe').querySelectorAll('button').forEach(b=>b.onclick=()=>{api.full();lob.tell(['le',+b.dataset.e])});
+ stat(!g?'들어갈 모둠을 누르세요.':L.s?'모둠 놀이에 들어가는 중입니다.':'선생님이 시작을 누르면 모둠이 함께 들어갑니다.')}

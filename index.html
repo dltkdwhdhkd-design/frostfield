@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="서릿빛 들판"><meta name="theme-color" content="#0d2a3a">
 <link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="assets/icon.png"><link rel="icon" href="assets/icon.png">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/jsm/"}}</script>
 </head>
 <body>
@@ -19,7 +19,7 @@
   <div class="row"><label>별명<input id="name" maxlength="8" autocomplete="off" placeholder="8자까지"></label><label>화질<select id="qual"><option value="auto">자동</option><option value="3">높음</option><option value="2">보통</option><option value="1">낮음</option><option value="0">아주 낮음</option></select></label></div>
   <div class="row"><button id="make" disabled>방 만들기</button><span class="join"><input id="code" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="방 번호" aria-label="방 번호"><button id="join" disabled>들어가기</button></span><button id="solo" class="sub" disabled>혼자 해 보기</button></div>
   <p id="err" role="status"></p><p id="load">들판을 만드는 중입니다.</p>
-  <p><a id="tlink" href="?teacher">교사용 중계 화면 열기</a></p>
+  <p><a id="tlink" href="?teacher">선생님은 여기에서 수업 방을 여세요</a></p>
   <details><summary>조작법</summary><div id="keys" class="tk"><b>W A S D</b><span>이동, Shift 달리기</span><b>Space</b><span>점프, 공중에서 누르고 있으면 천천히 내려오기</span><b>왼쪽·오른쪽 클릭</b><span>기본 마법, 강한 마법</span><b>E</b><span>탐험 마법</span><b>1 2 3 4</b><span>아무도 안 쓰는 마법으로 바꾸기</span><b>Tab</b><span>지도, 전송석 이동, 옷 색 바꾸기</span><b>F, H, V</b><span>친구에게 위치 표시, 힌트, 1인칭 전환</span></div><div id="keyt" class="tt"><b>화면 왼쪽</b><span>짚고 밀면 이동, 끝까지 밀면 달리기</span><b>화면 오른쪽</b><span>끌면 시점 돌리기. 마법 단추를 누른 채 끌어도 됩니다.</span><b>점프</b><span>공중에서 누르고 있으면 천천히 내려오기</span><b>아래 네 단추</b><span>아무도 안 쓰는 마법으로 바꾸기</span></div><p class="gp">게임 컨트롤러도 됩니다. 스틱으로 이동과 시점, RT·LT·RB로 마법, A 점프, 십자키로 원소를 바꿉니다.</p></details>
 </section>
 <div id="hud">
@@ -33,14 +33,26 @@
 </div>
 <div id="map" hidden><div id="mpp"><div id="mside"><h2>초원 지도</h2><p id="mt"></p><h3>벽화</h3><div id="mw"></div><h3>옷 색</h3><div id="mh"></div><p class="lg"><span><i class="p ch"></i>상자</span><span><i class="p mu"></i>벽화</span><span><i class="p tp on"></i>전송석</span><span><i class="p cv"></i>닫힌 동굴</span></p></div><div id="mbox"><canvas id="mc"></canvas><div id="mi"></div></div><button id="mx">닫기</button></div></div>
 <aside id="tv" hidden>
-  <h2>교사용 중계 화면</h2>
-  <form id="tvf"><input id="tvi" inputmode="numeric" autocomplete="off" placeholder="방 번호" aria-label="방 번호"><button>보기</button></form><p id="tverr" role="status"></p>
-  <div id="tve"><p>학생 화면 왼쪽 위에 있는 네 자리 방 번호를 적으세요. 여러 방을 한꺼번에 적어도 됩니다.</p><p>참가자로 세지 않으므로 네 명이 찬 방도 볼 수 있습니다.</p></div>
+  <h2>중계 화면</h2>
+  <button id="tvcls">수업 방 보기</button><button id="tvhold" hidden aria-pressed="false">모두 잠깐 멈추기</button>
+  <p id="tve">시작하면 모둠마다 여기에 나옵니다.</p>
   <button id="tvturn" aria-pressed="false">모둠을 20초마다 돌려 보기</button><div id="tvl"></div>
+  <details id="tvd"><summary>학생이 따로 만든 방 보기</summary><form id="tvf"><input id="tvi" inputmode="numeric" autocomplete="off" placeholder="방 번호" aria-label="방 번호"><button>보기</button></form><p id="tverr" role="status"></p></details>
 </aside>
 <div id="tvb" hidden><div id="tvc"></div><div id="tvt" role="group" aria-label="볼 학생"></div></div><button id="tvs" hidden>단추 보이기</button>
+<section id="lobby" hidden>
+  <h2>수업 방 <span id="lbc"></span></h2><p id="lbs" role="status"></p>
+  <div id="lbg"></div>
+  <p>내 마법</p><div id="lbe"></div>
+</section>
+<section id="cls" hidden>
+  <div id="cll"><h2>수업 방</h2><p>번호</p><strong id="clc">····</strong><p>들어오는 주소</p><p id="clu"></p><div id="clq" aria-label="들어오는 주소 QR 코드"></div><p id="cle" role="status"></p><button id="clr" hidden>다시 열기</button></div>
+  <div id="clmn"><p id="clwt"></p><div id="clw"></div><div id="clp" hidden><span id="clpn"></span><button id="clk">내보내기</button></div><div id="clg"></div>
+   <div id="clb"><span id="clnn"><button id="clm" aria-label="모둠 줄이기">−</button><b id="cln"></b><button id="cla" aria-label="모둠 늘리기">+</button></span><button id="clsp">남은 학생 나눠 넣기</button><button id="clh" hidden>놀이 끝내고 다시 모으기</button><button id="clst" disabled>시작</button></div></div>
+</section>
+<div id="hold" hidden>선생님이 잠깐 멈추었습니다.</div>
 <div id="rot">화면을 가로로 돌려 주세요.</div>
 <script>addEventListener('error',e=>{const l=document.getElementById('load');if(l)l.textContent='들판을 만들지 못했습니다. 크롬이나 엣지 최신 버전에서 열어 주세요. '+(e.message||'')})</script>
-<script type="module" src="js/game.js?v=7"></script>
+<script type="module" src="js/game.js?v=8"></script>
 </body>
 </html>
