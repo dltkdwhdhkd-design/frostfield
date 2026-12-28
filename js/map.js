@@ -20,5 +20,5 @@ export function showMap(st){if(!drawn)paper();const {W,me}=st,P=W.P;let h='';
  $('mi').innerHTML=h;$('mi').querySelectorAll('[data-c]').forEach(e=>e.style.setProperty('--c',EL[e.dataset.c].c));const m=$('mi').querySelector('.me');if(m)m.style.setProperty('--a',`${-st.yaw}rad`);
  $('mi').querySelectorAll('[data-tp]').forEach(b=>st.tap(b,()=>st.go(+b.dataset.tp)));
  $('mw').innerHTML=MURALS.map((_,i)=>P.mur[i]?`<i style="background-position:${i*100/3}% 0"></i>`:'<i class="no">?</i>').join('');
- $('mt').textContent=st.tpNear>=0?(P.tp.filter(q=>q).length>1?'켜진 전송석을 누르면 그곳으로 갑니다.':'다른 전송석도 깨우면 오갈 수 있습니다.'):P.look?`보물 상자 ${st.opened.filter(q=>q).length} / 8`:'전망대에 오르면 상자와 벽화가 보입니다.';
+ $('mt').textContent=st.note!=null?st.note:st.tpNear>=0?(P.tp.filter(q=>q).length>1?'켜진 전송석을 누르면 그곳으로 갑니다.':'다른 전송석도 깨우면 오갈 수 있습니다.'):P.look?`보물 상자 ${st.opened.filter(q=>q).length} / 8`:'전망대에 오르면 상자와 벽화가 보입니다.';
  const got=LOOKS.map((c,i)=>i===0||st.opened[i-1]);$('mh').innerHTML=LOOKS.map((c,i)=>`<button data-l="${i}" ${got[i]?'':'disabled'} aria-label="${i?`색 ${i}`:'원래 색'}" class="${st.look===i?'on':''}" style="--c:${c||EL[me.el].c}">${i?'':'원래'}</button>`).join('');$('mh').querySelectorAll('button').forEach(b=>st.tap(b,()=>st.wear(+b.dataset.l)))}

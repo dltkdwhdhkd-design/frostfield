@@ -37,8 +37,8 @@ export const Q={lv:touch?1:3,auto:true,px:1,onset:[]};
 export function setQ(lv,auto=Q.auto){Q.lv=lv;Q.auto=auto;const q=LV[lv];Q.px=Math.min(devicePixelRatio||1,q.px);Q.g=q.g;Q.leaf=q.leaf;Q.post=q.post;
   sun.castShadow=q.sh>0;if(q.sh){sun.shadow.mapSize.set(q.sh,q.sh);sun.shadow.map?.dispose();sun.shadow.map=null}
   if(q.post&&!comp)mkComp();Q.onset.forEach(f=>f());size()}
-export function size(){const w=innerWidth,h=innerHeight;ren.setPixelRatio(Q.px);ren.setSize(w,h,false);if(comp){comp.setPixelRatio(Q.px);comp.setSize(w,h)}cam.aspect=w/h;cam.updateProjectionMatrix();ov.width=w;ov.height=h}
-addEventListener('resize',size);
+export function size(){const w=innerWidth,h=innerHeight;ren.setPixelRatio(Q.px);ren.setSize(w,h,false);if(comp){comp.setPixelRatio(Q.px);comp.setSize(w,h)}cam.aspect=w/h;if(Q.shift)cam.setViewOffset(w,h,-Q.shift/2,0,w,h);else cam.clearViewOffset();cam.updateProjectionMatrix();ov.width=w;ov.height=h}
+addEventListener('resize',size);addEventListener('ff-size',size);
 export const render=()=>Q.post?comp.render():ren.render(scene,cam);
 let fa=0,fn=0,good=0,top=touch?2:3;export let fps=60;
 export function adapt(d){if(d>.5)return;fa+=d;fn++;if(fa<2)return;fps=Math.round(fn/fa);fa=fn=0;if(!Q.auto||document.hidden)return;if(fps<33&&Q.lv>0){top=Q.lv-1;good=0;setQ(top)}else if(fps>=56&&Q.lv<top){if(++good>=5){good=0;setQ(Q.lv+1)}}else good=0}
