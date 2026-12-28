@@ -6,23 +6,27 @@ export const W=320,N=257,EDGE=142,WL=0;
 /* 장소 */
 export const CAMP={x:0,z:117},LAKE={x:76,z:-22,r:30},MESA={x:-93,z:0,r:16,top:18},DRAFT={x:-93,z:27,r:4.5},MILL={x:-36,z:-78},GATE={x:0,z:-112},ARENA={x:0,z:-131};
 export const FIRES=[{x:-101,z:31},{x:-85,z:31},{x:-93,z:18.5+17}],COIL={x:-66,z:-76},GAPS=[{x:-57.5,z:-77},{x:-47,z:-78.5}];
-export const LEAK={x:-52.3,z:-83.5},WELL={x:-44,z:90},SUND={x:80,z:74},GIANT={x:38,z:-100};
+export const LEAK={x:-52.3,z:-83.5},WELL={x:-44,z:90},SUND={x:80,z:74},GIANT={x:38,z:-100},FALL={x:-93,z:-25.2},NEST={x:-34,z:-26},LOOK={x:30,z:22,h:6.5};
+export const TPS=[{n:'야영지',x:-13,z:101},{n:'서쪽 들',x:-64,z:10},{n:'동쪽 들',x:52,z:24},{n:'북쪽 들',x:13,z:-74}];
+export const CHESTS=[[-22,113],[113,-34],[-100,-7],[31,67],[-112,60],[53,-108],[108,44],[-117,-50]].map(([x,z])=>({x,z}));
+export const MURALS=[{x:-15,z:68,r:.9},{x:-70,z:-46,r:.5},{x:45,z:50,r:-.5},{x:11,z:-100,r:-.4}],CAVES=[{x:129,z:22},{x:-72,z:110}];
 // f: 봉인석이 바라보는 쪽
-export const SEALS=[{n:'호수 섬',x:LAKE.x,z:LAKE.z,f:[-1,.2]},{n:'바람 언덕',x:MESA.x,z:MESA.z,f:[0,1]},{n:'멈춘 방앗간',x:-27.5,z:-73,f:[1,.25]},{n:'마른 우물',x:WELL.x,z:WELL.z,f:[1,0]},{n:'빛 거울 유적',x:SUND.x-10,z:SUND.z+10,f:[0,-1]},{n:'잠든 돌거인',x:GIANT.x-4.3,z:GIANT.z,f:[-1,0]}];
+export const SEALS=[{n:'호수 섬',x:LAKE.x,z:LAKE.z,f:[-1,.2]},{n:'바람 언덕',x:MESA.x,z:MESA.z,f:[0,1]},{n:'멈춘 방앗간',x:-27.5,z:-73,f:[1,.25]},{n:'마른 우물',x:WELL.x,z:WELL.z,f:[1,0]},{n:'빛 거울 유적',x:SUND.x-10,z:SUND.z+10,f:[0,-1]},{n:'잠든 돌거인',x:GIANT.x-4.3,z:GIANT.z,f:[-1,0]},{n:'폭포 뒤 동굴',x:FALL.x,z:-21.2,f:[0,-1]},{n:'젤리 둥지',x:NEST.x,z:NEST.z,f:[1,0]}];
 const RIV=[[-128,-122],[-108,-116],[-72,-108],[-36,-94],[8,-90],[40,-62],[60,-42]];
 const segD=(x,z,a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz));return hyp(x-a[0]-dx*t,z-a[1]-dz*t)};
 const rivD=(x,z)=>{let d=1e9;for(let i=1;i<RIV.length;i++)d=Math.min(d,segD(x,z,RIV[i-1],RIV[i]));return d+(vn(x*.3,z*.3)-.5)*1.6};
 export const roadX=z=>Math.sin((z-117)*.042)*8*sm(-112,-80,z)*sm(117,90,z);
-const paths=[[[0,60],[-40,44],[-80,38],[-93,34]],[[2,8],[24,2],[46,-8]],[[-2,-62],[-18,-66],[-36,-70],[-62,-73]],[[-7,88],[-22,92],[-37,90]],[[-7,72],[28,69],[52,74],[64,74]],[[-3,-99],[16,-104],[30,-100]]];
+export const paths=[[[0,60],[-40,44],[-80,38],[-93,34]],[[2,8],[24,2],[46,-8]],[[-2,-62],[-18,-66],[-36,-70],[-62,-73]],[[-7,88],[-22,92],[-37,90]],[[-7,72],[28,69],[52,74],[64,74]],[[-3,-99],[16,-104],[30,-100]],[[2,-26],[-14,-28],[-27,-26]],[[-62,-73],[-80,-54],[-92,-36]],[[14,5],[24,16],[29,27]]];
 const pathD=(x,z)=>{let d=z>-128&&z<122?Math.abs(x-roadX(z)):99;for(const p of paths)for(let i=1;i<p.length;i++)d=Math.min(d,segD(x,z,p[i-1],p[i])+.5);return d};
 const flat=(h,x,z,s,r,t)=>lerp(t,h,sm(r,r*2,hyp(x-s.x,z-s.z)));
+const _rh=new Map,rh0=t=>{if(!_rh.has(t))_rh.set(t,Math.max(1,3.2+(fbm(t.x*.014+20,t.z*.014+20)-.5)*13));return _rh.get(t)};
 function rawH(x,z){let h=3.2+(fbm(x*.014+20,z*.014+20)-.5)*13+(fbm(x*.06,z*.06)-.5)*1.6;h=Math.max(h,1+h*.12);
-  h=flat(h,x,z,CAMP,13,2);h=flat(h,x,z,{x:-46,z:-76},16,1.3);h=flat(h,x,z,GATE,9,2.6);h=flat(h,x,z,ARENA,20,2.8);h=flat(h,x,z,DRAFT,10,2.4);h=flat(h,x,z,WELL,9,5.6);h=flat(h,x,z,SUND,17,3.4);h=flat(h,x,z,GIANT,9,3.2);
+  h=flat(h,x,z,CAMP,13,2);h=flat(h,x,z,{x:-46,z:-76},16,1.3);h=flat(h,x,z,GATE,9,2.6);h=flat(h,x,z,ARENA,20,2.8);h=flat(h,x,z,DRAFT,10,2.4);h=flat(h,x,z,WELL,9,5.6);h=flat(h,x,z,SUND,17,3.4);h=flat(h,x,z,GIANT,9,3.2);h=flat(h,x,z,{x:FALL.x,z:-29},8,1.15);h=flat(h,x,z,NEST,9,3.4);h=flat(h,x,z,LOOK,4,4.2);for(const t of [...TPS,...MURALS])h=flat(h,x,z,t,2.2,Math.max(1.6,rh0(t)));for(const t of CHESTS)if(t.x!==-100)h=flat(h,x,z,t,1.2,Math.max(1.4,rh0(t)));
   const p=pathD(x,z);h=lerp(h,h*.85-.1,1-sm(1,3.4,p));
   const ld=hyp(x-LAKE.x,z-LAKE.z)+(vn(x*.16,z*.16)-.5)*5;h=lerp(.75,h,sm(LAKE.r+1,LAKE.r+14,ld));h=lerp(-4.2,h,sm(LAKE.r-9,LAKE.r+2.5,ld));
   const rd=rivD(x,z),ford=1-sm(4,9,Math.abs(x-roadX(z)));h=lerp(Math.min(h,.8),h,sm(6,15,rd));h=lerp(lerp(-2.6,-.32,ford),h,sm(2.2,6,rd));
   const id=hyp(x-LAKE.x,z-LAKE.z);h=Math.max(h,lerp(1.5,-4,sm(5,10.5,id)));
-  const md=hyp(x-MESA.x,z-MESA.z)+(vn(x*.22,z*.22)-.5)*2.4;h=lerp(MESA.top+(vn(x*.2,z*.2)-.5)*.6,h,sm(MESA.r-1,MESA.r+3.4,md));
+  const md=hyp(x-MESA.x,z-MESA.z)+(vn(x*.22,z*.22)-.5)*2.4;h=lerp(MESA.top+(vn(x*.2,z*.2)-.5)*.6,h,sm(MESA.r-1,MESA.r+3.4,md));h=lerp(-.42,h,sm(2.6,5,hyp((x-FALL.x)*.8,z+28.2)));
   return h+Math.pow(sm(126,160,hyp(x,z)),1.5)*26*(.6+fbm(x*.05,z*.05))}
 const hg=new Float32Array(N*N);for(let j=0;j<N;j++)for(let i=0;i<N;i++)hg[j*N+i]=rawH((i/(N-1)-.5)*W,(j/(N-1)-.5)*W);
 export function gH(x,z){const u=clamp((x/W+.5)*(N-1),0,N-1.001),v=clamp((z/W+.5)*(N-1),0,N-1.001),i=u|0,j=v|0,a=u-i,b=v-j,k=j*N+i;return a+b<1?hg[k]+(hg[k+1]-hg[k])*a+(hg[k+N]-hg[k])*b:hg[k+N+1]+(hg[k+N]-hg[k+N+1])*(1-a)+(hg[k+1]-hg[k+N+1])*(1-b)}
@@ -35,7 +39,7 @@ for(let j=0;j<CN;j++)for(let i=0;i<CN;i++){const x=(i/CN-.5)*W,z=(j/CN-.5)*W,n=f
   const h=gH(x,z),sh=sm(.95,.35,h);c=mix3(c,[206,182,128],sh);
   const sl=hyp(gH(x+.9,z)-gH(x-.9,z),gH(x,z+.9)-gH(x,z-.9))/1.8,rk=sm(.95,1.5,sl);c=mix3(c,mix3([116,110,112],[164,156,150],vn(x*.7,z*.7+h*.5)),rk);
   const cp=Math.max(1-sm(4,8,hyp(x-CAMP.x,z-CAMP.z)),1-sm(4.5,6.5,hyp(x-WELL.x,z-WELL.z)),(1-sm(10,16,Math.max(Math.abs(x-SUND.x),Math.abs(z-SUND.z))))*.75);c=mix3(c,[204,162,108],cp*.8);
-  let bare=1-sm(1.2,2.6,Math.min(segD(x,z,[COIL.x,COIL.z],[MILL.x-3,MILL.z]),segD(x,z,[-52.3,-77.7],[LEAK.x,LEAK.z])+.4,hyp(x-LEAK.x,z-LEAK.z)-1.4,hyp(x-GIANT.x+3,z-GIANT.z)-3.4,...FIRES.map(f=>hyp(x-f.x,z-f.z)-1.2)));c=mix3(c,[164,138,84],bare*.55);
+  let bare=1-sm(1.2,2.6,Math.min(segD(x,z,[COIL.x,COIL.z],[MILL.x-3,MILL.z]),segD(x,z,[-52.3,-77.7],[LEAK.x,LEAK.z])+.4,hyp(x-LEAK.x,z-LEAK.z)-1.4,hyp(x-GIANT.x+3,z-GIANT.z)-3.4,hyp(x-NEST.x,z-NEST.z)-4.4,hyp(x-LOOK.x,z-LOOK.z)-1.6,hyp((x-FALL.x)*.8,z+22)-3,...[...TPS,...CHESTS,...MURALS].map(t=>hyp(x-t.x,z-t.z)-.6),...FIRES.map(f=>hyp(x-f.x,z-f.z)-1.2)));c=mix3(c,[164,138,84],bare*.55);
   const l=clamp((1-p)*(1-sh)*(1-rk)*(1-cp)*(1-bare*.93))*(.5+.75*fbm(x*.09+9,z*.09+2));cd[k]=c[0];cd[k+1]=c[1];cd[k+2]=c[2];cd[k+3]=clamp(l)*255}
 export const dens=(x,z)=>cd[(clamp((z/W+.5)*CN|0,0,CN-1)*CN+clamp((x/W+.5)*CN|0,0,CN-1))*4+3]/255;
 const cT=tex(cd,CN,CN,T.RGBAFormat,T.UnsignedByteType,{colorSpace:T.SRGBColorSpace,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});
@@ -140,7 +144,7 @@ const trunk=[],stones=[];
 function tree(x,z,s,col){const y=gH(x,z)-.15,h=(2.6+R()*1.2)*s,g=new T.CylinderGeometry(.17*s,.42*s,h,8,5),p=g.attributes.position,lx=(R()-.5)*.9,lz=(R()-.5)*.9;for(let i=0;i<p.count;i++){const t=p.getY(i)/h+.5,a=Math.atan2(p.getZ(i),p.getX(i)),f=1+(1-t)**3*(.5+.5*Math.sin(a*5+x));p.setXYZ(i,p.getX(i)*f+lx*t*t*s,p.getY(i)+h/2,p.getZ(i)*f+lz*t*t*s)}
   g.translate(x,y,z);trunk.push(g);const tx=x+lx*s,tz=z+lz*s,ty=y+h;blob(tx,ty+.9*s,tz,1.75*s,52,col);for(let i=0;i<5;i++){const a=i*1.257+R(),d=1.35*s;blob(tx+Math.cos(a)*d,ty+(.1+R()*.9)*s,tz+Math.sin(a)*d,(1+R()*.35)*s,28,col)}solid(x,z,.5*s)}
 const greens=['#6f8f2c','#88962f','#4f7f35','#a3932f','#5d8a3a'];
-const busy=(x,z,m=0)=>gH(x,z)<.7+m||pathD(x,z)<4||hyp(x-CAMP.x,z-CAMP.z)<17||hyp(x-DRAFT.x,z-DRAFT.z)<14||hyp(x+46,z+76)<24||hyp(x-GATE.x,z-GATE.z)<10||hyp(x-ARENA.x,z-ARENA.z)<21||hyp(x-LAKE.x,z-LAKE.z)<13||hyp(x-WELL.x,z-WELL.z)<13||hyp(x-SUND.x,z-SUND.z)<19||hyp(x-GIANT.x,z-GIANT.z)<13;
+const busy=(x,z,m=0)=>gH(x,z)<.7+m||pathD(x,z)<4||hyp(x-CAMP.x,z-CAMP.z)<17||hyp(x-DRAFT.x,z-DRAFT.z)<14||hyp(x+46,z+76)<24||hyp(x-GATE.x,z-GATE.z)<10||hyp(x-ARENA.x,z-ARENA.z)<21||hyp(x-LAKE.x,z-LAKE.z)<13||hyp(x-WELL.x,z-WELL.z)<13||hyp(x-SUND.x,z-SUND.z)<19||hyp(x-GIANT.x,z-GIANT.z)<13||hyp(x-FALL.x,z+28)<12||hyp(x-NEST.x,z-NEST.z)<15||hyp(x-LOOK.x,z-LOOK.z)<7||[...TPS,...CHESTS,...MURALS].some(t=>hyp(x-t.x,z-t.z)<4.5);
 const steep=(x,z)=>hyp(gH(x+1,z)-gH(x-1,z),gH(x,z+1)-gH(x,z-1))>1.5;
 for(let i=0,n=0;i<2600&&n<135;i++){const a=R()*TAU,d=Math.sqrt(R())*146,x=Math.cos(a)*d,z=Math.sin(a)*d;if(busy(x,z)||steep(x,z))continue;let c=0;for(const q of near(x,z))if(hyp(q.x-x,q.z-z)<5.5)c=1;if(c||vn(x*.03+7,z*.03)<.42&&R()<.75)continue;tree(x,z,1.05+R()*.85,greens[R()*5|0]);n++}
 for(let i=0;i<150;i++){const a=R()*TAU,d=Math.sqrt(R())*140,x=Math.cos(a)*d,z=Math.sin(a)*d;if(busy(x,z)||steep(x,z))continue;blob(x,gH(x,z)+.35,z,.75+R()*.55,26,greens[R()*5|0],.75)}
@@ -152,7 +156,7 @@ for(let i=0;i<150;i++){const a=R()*TAU,d=Math.sqrt(R())*140,x=Math.cos(a)*d,z=Ma
 {const m=new T.Mesh(mergeGeometries(trunk),toonM('#96a39b',{map:TX.bark},{},toonP));m.castShadow=m.receiveShadow=true;scene.add(m)}
 function rock(x,z,s,y0=0,sy=.75,col=true){const g=new T.IcosahedronGeometry(s,2),p=g.attributes.position;for(let i=0;i<p.count;i++){const X=p.getX(i),Y=p.getY(i),Z=p.getZ(i),k=.72+.55*vn(X/s*1.7+x+9,Z/s*1.7+Y/s*1.3+z+9);p.setXYZ(i,X*k,Y*k*sy,Z*k)}g.rotateY(R()*6);g.translate(x,gH(x,z)+y0,z);g.deleteAttribute('uv');g.computeVertexNormals();stones.push(g);if(col&&s>.5)solid(x,z,s*.85,s*sy+y0)}
 for(let i=0;i<110;i++){const a=R()*TAU,d=Math.sqrt(R())*140,x=Math.cos(a)*d,z=Math.sin(a)*d;if(busy(x,z,-9)&&gH(x,z)>.7)continue;rock(x,z,.22+R()*R()*1.4)}
-for(let i=0;i<26;i++){const a=i/26*TAU+R()*.1,d=MESA.r+2.6+R()*1.2;if(Math.abs(Math.sin(a)-1)<.12)continue;rock(MESA.x+Math.cos(a)*d,MESA.z+Math.sin(a)*d,.8+R()*1.5,.2,1.1)}
+for(let i=0;i<26;i++){const a=i/26*TAU+R()*.1,d=MESA.r+2.6+R()*1.2;if(Math.abs(Math.sin(a)-1)<.12||Math.sin(a)<-.93)continue;rock(MESA.x+Math.cos(a)*d,MESA.z+Math.sin(a)*d,.8+R()*1.5,.2,1.1)}
 for(let i=0;i<18;i++){const a=R()*TAU,d=7+R()*2.4;rock(LAKE.x+Math.cos(a)*d,LAKE.z+Math.sin(a)*d,.3+R()*.5,0,.75,false)}
 function brick(x,y,z,w,h,d,ry){const g=new T.BoxGeometry(w,h,d,3,3,3),p=g.attributes.position;for(let i=0;i<p.count;i++){const v=new V3().fromBufferAttribute(p,i),e=[Math.abs(v.x/w)>.49,Math.abs(v.y/h)>.49,Math.abs(v.z/d)>.49].filter(Boolean).length;v.multiplyScalar(1-(e-1)*.05);v.x+=(H(v.x*9+x,v.y*7+z)-.5)*.05;v.y+=(H(v.z*9+z,v.x*5+y)-.5)*.05;p.setXYZ(i,v.x,v.y,v.z)}xf(g,x,y,z,(R()-.5)*.06,ry+(R()-.5)*.09,(R()-.5)*.06);const q=g.toNonIndexed();q.deleteAttribute('uv');q.computeVertexNormals();stones.push(q)}
 function wall(x,z,a,n,hg){for(let i=0;i<n;i++){const px=x+Math.cos(a)*i*.92,pz=z-Math.sin(a)*i*.92,k=Math.max(1,Math.round(hg*(1-.75*Math.abs(vn(i*.6+x,z)*1.4-.35)))),b=gH(px,pz);for(let j=0;j<k;j++)brick(px+Math.cos(a)*(j%2?.45:0),b+.15+j*.4,pz-Math.sin(a)*(j%2?.45:0),.86,.38,.62,a);solid(px,pz,.6,k*.4)}}

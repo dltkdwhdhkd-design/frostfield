@@ -15,7 +15,8 @@ export const turn=(a,b,k)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*clamp(k);
 export const H=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s)};
 export const vn=(x,y)=>{const a=Math.floor(x),b=Math.floor(y);let u=x-a,v=y-b;u=u*u*(3-2*u);v=v*v*(3-2*v);return lerp(lerp(H(a,b),H(a+1,b),u),lerp(H(a,b+1),H(a+1,b+1),u),v)};
 export const fbm=(x,y)=>vn(x,y)*.5+vn(x*2.1+5,y*2.1)*.27+vn(x*4.3,y*4.3+9)*.15+vn(x*9,y*9)*.08;
-export const params=new URLSearchParams(location.search), touch=matchMedia('(pointer:coarse)').matches;
+export const params=new URLSearchParams(location.search), ios=/iPad|iPhone|Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
+export let touch=matchMedia('(pointer:coarse)').matches||ios;export const setTouch=v=>{touch=v;document.body.classList.toggle('touch',v)}; // 터치 노트북은 놀다가도 바뀐다
 
 export const cv=document.createElement('canvas');document.body.prepend(cv);
 export const ren=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
@@ -39,8 +40,8 @@ export function setQ(lv,auto=Q.auto){Q.lv=lv;Q.auto=auto;const q=LV[lv];Q.px=Mat
 export function size(){const w=innerWidth,h=innerHeight;ren.setPixelRatio(Q.px);ren.setSize(w,h,false);if(comp){comp.setPixelRatio(Q.px);comp.setSize(w,h)}cam.aspect=w/h;cam.updateProjectionMatrix();ov.width=w;ov.height=h}
 addEventListener('resize',size);
 export const render=()=>Q.post?comp.render():ren.render(scene,cam);
-let fa=0,fn=0;export let fps=60;
-export function adapt(d){if(d>.5)return;fa+=d;fn++;if(fa<2)return;fps=Math.round(fn/fa);fa=fn=0;if(Q.auto&&fps<33&&Q.lv>0&&!document.hidden)setQ(Q.lv-1)}
+let fa=0,fn=0,good=0,top=touch?2:3;export let fps=60;
+export function adapt(d){if(d>.5)return;fa+=d;fn++;if(fa<2)return;fps=Math.round(fn/fa);fa=fn=0;if(!Q.auto||document.hidden)return;if(fps<33&&Q.lv>0){top=Q.lv-1;good=0;setQ(top)}else if(fps>=56&&Q.lv<top){if(++good>=5){good=0;setQ(Q.lv+1)}}else good=0}
 
 export const tex=(d,w,h,f,t,o={})=>{const x=new T.DataTexture(d,w,h,f,t);x.magFilter=T.LinearFilter;x.minFilter=T.LinearFilter;Object.assign(x,o);x.needsUpdate=true;return x};
 export const TM='\n#include <tonemapping_fragment>\n#include <colorspace_fragment>';
