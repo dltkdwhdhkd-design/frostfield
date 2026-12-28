@@ -54,7 +54,7 @@ const L=line(.03),stone=toonM('#a39a90'),stone2=toonM('#8b827a'),wood=toonM('#8a
 const cr=(g,n,r,s,m)=>{for(let i=0;i<n;i++){const a=i/n*TAU+rr(-.2,.2),c=new T.Mesh(cryG,m);c.position.set(Math.cos(a)*r,-.1,Math.sin(a)*r);c.rotation.set(Math.sin(a)*.22,rr(0,6),-Math.cos(a)*.22);const k=s*rr(.75,1.2);c.scale.set(k*1.5,k,k*1.5);g.add(c)}};
 const iceS=iceMat(.72),iceA=iceMat(.85);
 /* 호수: 얼음 껍질 */
-const shell=grp(LAKE.x,LAKE.z);cr(shell,9,.95,3.1,iceS);cr(shell,8,1.45,1.6,iceS);
+const shell=grp(LAKE.x,LAKE.z);const iceT=iceMat(.5);cr(shell,8,1.15,2.5,iceT);cr(shell,8,1.6,1.3,iceT);
 /* 장작 상태 */
 const iceW=FIRES.map(f=>{const g=grp(f.x,f.z);cr(g,7,.42,1.35,iceS);return g}),wetW=FIRES.map(f=>{const m=new T.Mesh(new T.CircleGeometry(1.15,24).rotateX(-PI/2),new T.MeshBasicMaterial({color:'#24506e',transparent:true,opacity:.55,depthWrite:false}));m.position.set(f.x,gH(f.x,f.z)+.07,f.z);scene.add(m);return m});
 /* 전기가 새는 웅덩이 */

@@ -22,7 +22,7 @@ export const ren=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'
 ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.02;
 export const ov=document.createElement('canvas');ov.id='ov';cv.after(ov);
 export const scene=new T.Scene(),cam=new T.PerspectiveCamera(58,1,.08,900);scene.add(cam);
-export const FOG=new T.Color('#b9cfc4');scene.fog=new T.Fog(FOG,70,300);
+export const FOG=new T.Color('#b3d0e0');scene.fog=new T.Fog(FOG,70,300);
 export const SUN=new V3(-.55,.52,-.5).normalize();
 export const sun=new T.DirectionalLight('#ffe2ae',3.6);sun.castShadow=true;
 Object.assign(sun.shadow.camera,{left:-28,right:28,top:28,bottom:-28,near:1,far:150});sun.shadow.bias=-.0006;sun.shadow.normalBias=.05;
