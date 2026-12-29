@@ -33,7 +33,7 @@ function fire1(el,o,d,own,sp,sz,g=0){const m=el?missile(el):new T.Mesh(X.cryG,sh
 function cast(p,el,sk,o,a,yaw,own){const fx=-Math.sin(yaw),fz=-Math.cos(yaw),d=a.clone().sub(o).normalize(),x0=p.x,z0=p.z,far=p!==me&&hyp(p.x-me.x,p.z-me.z)>45,rgb=EL[el].rgb;
  const hits=(x,z,r,t,dmg,op,done)=>{if(!own)return;for(const f of foes.values())if(!f.dead&&!f.gone&&!(done&&done.has(f))&&hyp(f.x-x,f.z-z)<f.r+r&&Math.abs(f.y-surf(x,z))<7){done?.add(f);hit(f,t,dmg,{...op,kx:f.x-x,kz:f.z-z})}};
  const lim=(q)=>{const w=hyp(a.x-x0,a.z-z0);return w>q?[x0+(a.x-x0)*q/w,z0+(a.z-z0)*q/w]:[a.x,a.z]};
- if(sk===0){if(el===3){const e=a.clone();X.bolt(o,e,.04,.18,.3,far?0:2);X.flash(e.x,e.y+.6,e.z,'#ffe89a',18);E.zapHit(e.x,e.y,e.z,far);if(own){let b=null;for(const f of foes.values())if(!f.dead&&!f.gone&&hyp(f.x-e.x,f.y+f.r*.7-e.y,f.z-e.z)<f.r*1.2+.2)b=f;if(b)hit(b,3,11,{kx:d.x,kz:d.z});touchAt(3,e.x,e.z,1,e.y)}}
+ if(sk===0){if(el===3){const e=a.clone();X.bolt(o,e,.045,.26,.7,far?1:6);if(!far)X.bolt(o,e,.018,.2,1,3);E.zapHit(e.x,e.y,e.z,far);if(own){let b=null;for(const f of foes.values())if(!f.dead&&!f.gone&&hyp(f.x-e.x,f.y+f.r*.7-e.y,f.z-e.z)<f.r*1.2+.2)b=f;if(b)hit(b,3,11,{kx:d.x,kz:d.z});touchAt(3,e.x,e.z,1,e.y)}}
    else if(el===2)for(let i=0;i<3;i++)after(i*.07,()=>fire1(2,o,d.clone().add(new V3(rr(-.02,.02),rr(-.01,.03),rr(-.02,.02))).normalize(),own,30,.75,5));
    else fire1(el,o,d,own,el?27:34,1.25,el?4:0);if(!far)S.shot(el);X.shards(o.x,o.y,o.z,4,1.4,rgb);return}
  // 땅을 따라 뻗는 마법은 가파른 벽을 만나면 멈춘다
@@ -144,7 +144,7 @@ function onMsg(l,m){const k=m[0];
  if(k==='w'){const o=W;W={P:m[8],seal:m[1],fire:m[2],gap:m[3],mill:m[4],phase:m[5],T:m[6],kills:m[7],z:m[9]|0};if(o.mill<W.mill)S.lit()}
  if(k==='nx'){msg(`${ZN[m[1]].n}으로 넘어갑니다`,'모둠이 함께 이동합니다.',4);S.rise();X.flash(ARENA.x,gH(0,ARENA.z)+4,ARENA.z,'#ff9a4a',60)}
  if(k==='pl')roster(m[1]);if(k==='end'&&!TV&&!host)return net?.lose();if(k==='rm'){const f=foes.get(m[1]);if(f)drop(f)}
- if(k==='z'){S.zap();zapWire(m[1]);if(m[1]!==2)after(m[1]>2?1:.6,()=>hint(m[1]>2?SAY.z3:`${m[1]+1}번째 끊긴 곳에서 전기가 멈췄다.`,4))}
+ if(k==='z'){S.zap();zapWire(m[1]);if(m[1]!==2)after(m[1]>2?1:.6,()=>hint(m[1]>2?PZ.SAY.z3:`${m[1]+1}번째 끊긴 곳에서 전기가 멈췄다.`,4))}
  if(k==='say'&&!(m[2]!=null&&hyp(m[2]-me.x,m[3]-me.z)>50)){ // 멀리 있는 친구의 퍼즐 소식은 띄우지 않는다
   const c=m[1],q=c.replace(/\d$/,''),t=Z.SAY[c]||Z.SAY[q]||PZ.SAY[c];Z.onSay?.(c,m,me,ouch);if(t)hint(t,4);({shell:()=>S.steam(),wood:()=>S.steam(),leak:()=>S.freeze(),plug:()=>S.freeze(),over:()=>S.splash(),up:()=>S.seal(),lamp:()=>S.lit(),mir:()=>S.steam(),mir0:()=>S.freeze(),turn:()=>S.pop(),hotok:()=>S.lit(),hotno:()=>S.fire(),sun:()=>S.seal(),weak:()=>S.steam(),crack:()=>S.shatter(),heart:()=>{S.shatter();S.lit()},wake:()=>{S.slam();S.seal();shake=.4},fall:()=>{S.freeze();S.crack()},fallx:()=>S.splash(),woodw:()=>S.splash(),iw:()=>S.steam(),tp:()=>S.lit(),...Z.snd,nestA:()=>S.pop(),nestR:()=>S.pop(),nestZ:()=>S.seal(),look:()=>S.seal()})[q]?.()}
  if(k==='bs'){msg(`${Z.bossN} 등장`,Z.bossT,6);S.slam()}

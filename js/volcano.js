@@ -6,6 +6,7 @@ import {iceMat,P as pt,mist,flash} from './fx.js';
 import {fx,tongue,rubble} from './spell.js';
 import {grp,mkSeal,mkGate,mkCamp,commonTick,upsTick} from './sites.js';
 import {MD,TX} from './models.js';
+import {S as S_} from './audio.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const R0=(()=>{let s=77;return ()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}})(); // 모두에게 같은 지형
 /* 장소 */
@@ -60,7 +61,7 @@ function ruleP(W,id,el,big){const P=W.P,t=TG[id],cl=W.cl??={};if(!t||!t.e.includ
  if(id===17){if(el===1){P.ht=Math.min(3.4,P.ht+(big?1.3:1));return P.ht>=2.2?'up2':'up1'}if(P.ht<=0)return 0;P.ht=Math.max(0,P.ht-(big?2.4:.8));return 'down'}
  P.co[id-18]=14;return 'co2'}
 const fchk=P=>{if(!P.br.every((b,i)=>b>0&&P.sa[i]===TGT[i]))return 0;P.fok=1;return 'fok'};
-function tickP(W,dt){const P=W.P;let r=0;P.sk=P.sk.map(s=>{if(s>0&&(s-=dt)<=0){r=1;s=0}return s});P.br=P.br.map(s=>{if(s>0&&!P.fok&&(s-=dt)<=0){r=1;s=0}return s});P.co=P.co.map(s=>{if(s>0&&(s-=dt)<=0){r=1;s=0}return s});P.ht=Math.max(0,P.ht-dt/8);
+function tickP(W,dt){const P=W.P;let r=0;P.sk=P.sk.map(s=>{if(s>0&&(s-=dt)<=0){r=1;s=0}return s});P.br=P.br.map(s=>{if(s>0&&!P.fok&&(s-=dt)<=0){r=1;s=0}return s});P.co=P.co.map(s=>{if(s>0&&(s-=dt)<=0){r=1;s=0}return s});P.ht=Math.max(0,P.ht-dt/11);
  if(P.ph>-3&&!W.seal[1]&&(P.pt-=dt)<=0){P.pt=15;P.ph--;r=P.ph===-1?'acid':1}return r}
 /* 막힌 곳: hurt(다침, x, z, 말) */
 function blockP(W,m,hurt){const P=W.P,out=(cx,cz,r,d,t)=>{const a=hyp(m.x-cx,m.z-cz);if(a<r&&a>.01){m.x=cx+(m.x-cx)/a*r;m.z=cz+(m.z-cz)/a*r;if(d)hurt(d,cx,cz,t)}};
@@ -177,4 +178,5 @@ export function build(){return addZone(1,{fog:'#b0705a',fr:[55,290],sun:['#ffd9b
   if(['neu','base','less'].includes(c)){for(let i=0;i<30;i++){const a=rr(0,TAU),r=rr(0,2.5);pt(ACID.x+(x-ACID.x)*.62+Math.cos(a)*r,2.8,ACID.z+(z-ACID.z)*.62+Math.sin(a)*r,0,rr(1,4),0,rr(.12,.3),rr(.5,1.1),[1.2,1.2,1.15],{g:6})}fx('ripple',ACID.x,ACID.z,{r:7.8,y:2.8,life:1.8})}
   if(c==='co2'){for(let i=0;i<26;i++)pt(x+rr(-.8,.8),gH(x,z)+1,z+rr(-.8,.8),rr(-1,1),rr(1,3),rr(-1,1),rr(.12,.26),rr(.5,1),[1.1,1.1,1],{g:5})}};
  return {i:1,NEED,SEALS,seals,MURALS,CO,CHESTS:[],TPS:[],CAVES:[],MURT:['벽화에 비를 맞은 붉은 젤리가 잿빛 돌로 굳고, 번개가 그것을 때린다.','벽화에 쇳빛 젤리가 비를 맞고 시간이 흐르자 붉게 부스러진다.','벽화에 불타는 젤리가 흰 돌에서 나온 구름에 덮이자 불이 꺼진다.'],WHY,TIPS,SAY,paths,mural:mt.c,freshP,openS,aimT,touchP,wallP,blockP,ruleP,tickP,deck,onSay,tick,boss:8,win:'화산 협곡의 봉인을 풀었다',bossN:'용암 대왕 젤리',bossT:'녹은 몸이라 때려도 출렁일 뿐입니다. 벽화에서 본 것을 떠올려 보세요.',trace:()=>({}),
+  snd:{neu:()=>S_.lit(),base:()=>S_.splash(),less:()=>S_.splash(),dil:()=>S_.splash(),tank:()=>S_.splash(),gas:()=>S_.zap(),pop:()=>S_.pop(),boom:()=>{S_.slam();S_.shatter()},oxy:()=>S_.fire(),lid:()=>S_.slam(),lidz:()=>S_.slam(),oilw:()=>S_.fire(),trn:()=>S_.zap(),dous:()=>S_.steam(),col:()=>S_.fire(),fok:()=>S_.lit(),up:()=>S_.fire(),down:()=>S_.steam(),co:()=>S_.splash()},
   tickAt:r=>r==='acid'?ACID:null,zones:[[LAKE,40],[ACID,22],[{x:-47,z:-69},18],[{x:52,z:66},24],[FLM,18],[{x:43,z:-80},17]],quiet:(W,x,z)=>SEALS.some((s,i)=>!W.seal[i]&&hyp(x-s.x,z-s.z)<18)||hyp(x-OIL.x,z-OIL.z)<20&&!W.seal[3]||hyp(x-LIFT.x,z-LIFT.z)<16&&!W.seal[5],spawn:q=>q<.44?6:q<.76?7:4}})}

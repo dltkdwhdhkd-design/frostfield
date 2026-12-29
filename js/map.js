@@ -13,7 +13,7 @@ let drawn=-1;function paper(Z){drawn=Z.i;const paths=Z.paths,vol=Z.i===1;const c
 const lerp3=(a,b,t)=>a+(b-a)*t;
 const pin=(x,z,c,t='',tag='i',at='')=>{const [a,b]=pc(x,z);return `<${tag} class="p ${c}" style="left:${a}%;top:${b}%" ${at}>${t?`<s>${t}</s>`:''}</${tag}>`};
 /* st: {W, me, team, marks, opened, look, tpNear, go, wear} */
-export function showMap(st){const {W,me,Z}=st,{SEALS,TPS,CHESTS,MURALS,CAVES}=Z,P=W.P;if(drawn!==Z.i)paper(Z);$('mz').textContent=`${ZN[Z.i].n} 지도`;let h='';
+export function showMap(st){const {W,me,Z}=st,{SEALS,TPS,CHESTS,MURALS,CAVES}=Z,P=W.P;if(drawn!==Z.i)paper(Z);document.querySelectorAll('#mside .lg .ch,#mside .lg .tp,#mside .lg .cv').forEach(e=>e.parentNode.hidden=!!Z.i);$('mz').textContent=`${ZN[Z.i].n} 지도`;let h='';
  SEALS.forEach((s,i)=>h+=pin(s.x,s.z,W.seal[i]?'sl on':'sl',s.n));h+=pin(GATE.x,GATE.z,W.phase?'gt on':'gt','관문');if(!Z.i)h+=pin(LOOK.x,LOOK.z,'lo','전망대');h+=pin(CAMP.x,CAMP.z,'cp','야영지');
  TPS.forEach((t,i)=>{const can=P.tp[i]&&st.tpNear>=0&&st.tpNear!==i;h+=pin(t.x,t.z,P.tp[i]?'tp on':'tp',st.tpNear===i?'여기':can?t.n+'로':'',can?'button':'i',can?`data-tp="${i}"`:'')});
  if(P.look)CHESTS.forEach((c,i)=>h+=pin(c.x,c.z,st.opened[i]?'ch on':'ch'));MURALS.forEach((m,i)=>{if(P.look||P.mur[i])h+=pin(m.x,m.z,P.mur[i]?'mu on':'mu')});if(P.look)CAVES.forEach(c=>h+=pin(c.x,c.z,'cv'));
