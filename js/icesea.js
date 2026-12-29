@@ -32,17 +32,17 @@ const mkTG=()=>RK.set([
  {...WG,y:Y(WG,1.8),r:3.4,ar:3,e:[1],on:P=>!P.iok,cd:.8,f:P=>{if(P.sa){P.iok=1;return 'iok'}P.ml=1.5;return 'melt'}},
  {...SACK,y:Y(SACK,4.5),r:.9,ar:.8,e:[1],on:P=>!P.sa,f:P=>{P.sa=1;return 'salt'}},
  ...SK.map((q,i)=>({...q,y:Y(q,4.6),r:.8,ar:.7,e:[1],on:P=>!P.sk[i],f:P=>{P.sk[i]=1;P.u++;return 'drop'}})),
- {...TNK,y:Y(TNK,1.8),r:2.7,ar:2.2,e:[1,2],on:P=>!P.sok,cd:.7,f:(P,W,el)=>{if(!P.u)return P.s?'nosl2':'nosl';P.u--;P.s++;if(P.s>=3){P.sok=1;return 'float'}return el===1?'warm':'stir'}},
+ {...TNK,y:Y(TNK,1.8),r:2.7,ar:2.2,e:[1,2],on:P=>!P.sok,cd:.3,f:(P,W,el)=>{if(!P.u)return P.s?'nosl2':'nosl';P.u--;P.s++;if(P.s>=3){P.sok=1;return 'float'}return el===1?'warm':'stir'}},
  {...POT,y:Y(POT,1.3),r:1.9,ar:1.6,e:[0,1,2],on:P=>!P.dok,cd:.3,f:(P,W,el,big)=>{const o=P.t;P.t=clamp(P.t+(el===1?(big?18:11):-(big?20:12)),5,108);return el!==1?'chil':o<78&&P.t>=78?'boil':1}},
  {...COOL,y:Y(COOL,1.5),r:1.2,ar:1.1,e:[0],on:P=>!P.dok,cd:.5,f:P=>{const o=P.cl;P.cl=18;return o>0?1:'cpip'}},
- {...RB,y:Y(RB,1.2),r:1,ar:.9,e:[0,1],on:P=>!P.bok,cd:.5,f:(P,W,el)=>{P.ra=clamp(P.ra+(el?.5:-.5),-1,1);return ballK(P)||(el?'rhot':'rcld')}},
- {...BB,y:Y(BB,1.2),r:1,ar:.9,e:[0,1],on:P=>!P.bok,cd:.5,f:(P,W,el)=>{P.ba=clamp(P.ba+(el?.5:-.5),-1,1);return ballK(P)||(el?'bhot':'bcld')}},
+ {...RB,y:Y(RB,1.2),r:1,ar:.9,e:[0,1],on:P=>!P.bok,cd:.2,f:(P,W,el)=>{P.ra=clamp(P.ra+(el?.5:-.5),-1,1);return ballK(P)||(el?'rhot':'rcld')}},
+ {...BB,y:Y(BB,1.2),r:1,ar:.9,e:[0,1],on:P=>!P.bok,cd:.2,f:(P,W,el)=>{P.ba=clamp(P.ba+(el?.5:-.5),-1,1);return ballK(P)||(el?'bhot':'bcld')}},
  {...CLD,y:Y(CLD,1.9),r:2.7,ar:2.4,e:[0,1,2],on:P=>!P.cok,cd:.7,f:(P,W,el)=>{if(el===2){if(P.w)return 0;P.w=1;return 'cwat'}if(el===1){if(!P.w)return 'cdry';if(P.v>0){P.v=40;return 0}P.v=40;return 'cvap'}return cloud(P)}},
  {...CEN,y:Y(CEN,1.3),r:.9,ar:.9,e:[1],on:P=>!P.cok,cd:1,f:P=>{const o=P.sm;P.sm=40;return o>0?0:'smok'}},
- ...[HA,HB].map((q,i)=>({...q,y:Math.max(WL,gH(q.x,q.z))+1.2,r:1.4,ar:1.4,e:[0,1],cd:.4,f:(P,W,el)=>{const k=i?'tb':'ta';P[k]=clamp(P[k]+(el?.7:-.7),-1,1);return (el?'ston':'stcd')}}))]);
+ ...[HA,HB].map((q,i)=>({...q,y:Math.max(WL,gH(q.x,q.z))+1.2,r:1.4,ar:1.4,e:[0,1],cd:.2,f:(P,W,el)=>{const k=i?'tb':'ta';P[k]=clamp(P[k]+(el?.7:-.7),-1,1);return (el?'ston':'stcd')}}))]);
 const ballK=P=>{if(P.ra-P.ba>=1.6){P.bok=1;return 'bok'}return 0};
 function tickP(W,dt){const P=W.P;let r=0;const o=x=>Math.max(0,x-dt);if(P.ml>0&&!P.iok&&(P.ml-=dt)<=0){P.ml=0;W.at=WG;return 'refz'}
- if(!P.dok){P.t=Math.max(20,P.t-dt*(P.t>78?2:1.2));P.cl=o(P.cl);if(P.t>=100){P.g=Math.max(0,P.g-dt/7);if(!(P.mx>W.T)){P.mx=W.T+6;W.at=POT;return 'mixw'}}else if(P.t>=78){if(P.cl>0){P.g+=dt/10;if(P.g>=1){P.dok=1;W.at=POT;return 'dok'}}else if(!(P.lk>W.T)){P.lk=W.T+8;W.at=COOL;return 'lost'}}}
+ if(!P.dok){P.t=Math.max(20,P.t-dt*(P.t>78?2:1.2));P.cl=o(P.cl);if(P.t>=100){P.g=Math.max(0,P.g-dt/7);if(!(W.mx>W.C)){W.mx=W.C+6;W.at=POT;return 'mixw'}}else if(P.t>=78){if(P.cl>0){P.g+=dt/10;if(P.g>=1){P.dok=1;W.at=POT;return 'dok'}}else if(!(W.lk>W.C)){W.lk=W.C+8;W.at=COOL;return 'lost'}}}
  if(!P.bok){const m=(P.ra+P.ba)/2,k=dt*.035;P.ra+=(m-P.ra)*k;P.ba+=(m-P.ba)*k;for(const q of ['ra','ba'])P[q]-=clamp(P[q],-dt*.04,dt*.04)}
  if(!P.cok){P.sm=o(P.sm);if(P.v>0&&(P.v-=dt)<=0){P.v=0;r=1}}
  for(const q of ['ta','tb'])P[q]-=clamp(P[q],-dt/22,dt/22);const c=P.ta-P.tb,L=RX[1]-RX[0];P.rx=clamp(P.rx+(Math.abs(c)>.7?c*1.15:0)*dt/L);
@@ -103,7 +103,7 @@ export function build(){return addZone(3,{fog:'#7f9cc4',fr:[55,280],sun:['#dce9f
  /* 얼음 뗏목과 두 바위 */
  const hs=[HA,HB].map(q=>{const m=toonM('#4a4658'),y=Math.max(WL,gH(q.x,q.z)),g=g0(q.x,q.z,y-.4);part(g,K.lump(1.5,q.x,q.z,1.25,.78,.35),m,0,1.2,0,L);solid(q.x,q.z,1.35,3);return {m,x:q.x,z:q.z,y}});
  const raft=new T.Group;raft.position.set(RX[0],RY-.3,RZ);S.add(raft);{const g=cyl(RR,RR*.86,.62,13);part(raft,g,toonM('#d8ecfa'),0,0,0,L);part(raft,cyl(RR*.95,RR*.95,.06,13),snow,0,.31,0,null);for(const [x,z] of [[-1.9,-1.4],[1.9,1.4]])part(raft,cyl(.07,.09,1.1,7),wood,x,.8,z,L2)}
- let rx=RX[0],dx=0;const deck=(x,z,y)=>y>RY-.85&&hyp(x-rx,z-RZ)<RR?RY:-99,carry=m=>{if(dx&&m.on&&Math.abs(m.y-RY)<.3&&hyp(m.x-rx,m.z-RZ)<RR+.1)m.x+=dx};
+ let rx=RX[0],dx=0;const deck=(x,z,y)=>y>RY-.85&&hyp(x-rx,z-RZ)<RR?RY:-99,carry=m=>{if(dx&&m.on&&Math.abs(m.y-RY)<.3&&hyp(m.x+dx-rx,m.z-RZ)<RR+.1)m.x+=dx};
  const cages=[1,2,3,4].map(i=>[i,cage(K,SEALS[i],iron)]),cold=new T.Color('#7a8496'),tint=(m,k,b='#7a8496')=>{m.color.set(b);if(k<0)m.color.lerp(new T.Color('#a8e4ff'),-k*.9);m.emissive?.setRGB(Math.max(0,k)*1.5,Math.max(0,k)*.24,0)},pr=(r,f)=>{if(Math.random()<r)f()};let ek=0,ck=0,bk=0;
  function tick(dt,time,W){const P=W.P,q=clamp(dt*3);commonTick(dt,time,W,seals,gate);upsTick(dt);cages.forEach(([i,f])=>f(openS(W,i),dt));
   pr(dt*30,()=>pt(cam.position.x+rr(-14,14),cam.position.y+rr(3,8),cam.position.z+rr(-14,14),rr(-.6,.6),rr(-1.6,-1),rr(-.4,.4),rr(.05,.1),5,[1.1,1.2,1.35]));

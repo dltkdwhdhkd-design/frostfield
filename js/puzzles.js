@@ -25,7 +25,7 @@ export const wallP=(W,p)=>{const fl=!(W.P.fall>0);return fl&&hyp(p.x-LIP.x,p.y-L
 export function touchP(W,el,x,z,r,send,y=gH(x,z)){TG.forEach((t,i)=>{if((!t.hi||Math.abs(y-t.y)<4)&&t.e.includes(el)&&(!t.on||t.on(W.P))&&hyp(t.x-x,t.z-z)<r+t.r)send(i,r>1.5?1:0)})}
 /* 규칙. 돌려주는 말은 모두에게 알림으로 간다 */
 
-export function ruleP(W,id,el,big){const P=W.P,t=TG[id],cool=W.cl??={};if(!t||!t.e.includes(el)||t.on&&!t.on(P))return 0;const c=id+'_'+el;W.at=t;if(cool[c]>W.T)return 0;cool[c]=W.T+(id===20?3:id>9&&id<13?.2:id>4&&id<10||id===0?.3:.12);
+export function ruleP(W,id,el,big){const P=W.P,t=TG[id],cool=W.cl??={};if(!t||!t.e.includes(el)||t.on&&!t.on(P))return 0;const c=id+'_'+el;W.at=t;if(cool[c]>W.C)return 0;cool[c]=W.C+(id===20?3:id>9&&id<13?.2:id>4&&id<10||id===0?.3:.12);
  if(id===0){P.shell=0;return 'shell'}
  if(id===1){if(el===1){if(!(P.leak>0))return 0;P.leak=0;return 'leak0'}const n=P.leak>0;P.leak=30;return n?1:'leak1'}
  if(id===2){const cap=P.plug>0?1:SP,o=P.well;P.well=Math.min(cap,o+(big?.16:.03));if(P.well>=1){P.up=1;return 'up'}return P.well===o||o<SP&&P.well===SP?'over':1}

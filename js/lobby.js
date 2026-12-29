@@ -8,12 +8,16 @@ const rid=()=>Math.random().toString(36).slice(2,10),mem={get(k){try{return sess
 export const sid=()=>{let s=mem.get('ff-sid');if(!s)mem.set('ff-sid',s=rid());return s};
 export const saved=()=>{try{return JSON.parse(mem.get('ff-class'))}catch{}};
 addEventListener('pagehide',()=>lob?.close());
+/* 탭을 복제하면 두 창이 같은 학생이 되어 서로를 밀어낸다. 먼저 쓰는 창이 이름표를 잡고 있고, 나중 창은 새 이름표를 받는다 */
+let tag='',letGo=null,dup=false;
+export async function claim(id=sid()){if(tag===id||!navigator.locks)return true;for(let i=0;i<4;i++){const ok=await new Promise(r=>navigator.locks.request('ff-'+id,{ifAvailable:true},l=>{if(!l)return r(false);letGo?.();tag=id;r(true);return new Promise(k=>letGo=k)}).catch(()=>r(true)));if(ok)return true;await wait(250)}return false}
+export async function another(){dup=true;mem.set('ff-class',null);mem.set('ff-sid',null);return claim()}
 /* 창을 닫았다가 다시 온 학생: 세 시간 안에 있던 수업 방을 이 기기에 적어 두고, 첫 화면에 돌아가기 단추를 보여 준다 */
 const keep=o=>{mem.set('ff-class',o&&JSON.stringify(o));try{o?localStorage.setItem('ff-last',JSON.stringify({...o,s:sid(),t:Date.now()})):localStorage.removeItem('ff-last')}catch{}};
 export const last=()=>{try{const o=JSON.parse(localStorage.getItem('ff-last'));return o&&/^\d{4}$/.test(o.c)&&Date.now()-o.t<108e5?o:null}catch{return null}};
 export const comeBack=o=>mem.set('ff-sid',String(o.s)),dropLast=()=>{try{localStorage.removeItem('ff-last')}catch{}};
 /* 있던 모둠: 선생님 화면이 이 학생을 잊었을 때만 쓰인다 */
-export const seat=c=>{const o=saved()||last();return o&&o.c===c&&o.g?{g:o.g,h:o.h||0}:{}};
+export const seat=c=>{const o=dup?null:saved()||last();return o&&o.c===c&&o.g?{g:o.g,h:o.h||0}:{}};
 export const forget=()=>mem.set('ff-class',null); // 들어가지 못하면 다음번에는 첫 화면부터
 let lob=null,api=null,my=null,code='',L=null,me=-1,cur=null,host=0,gone=false;
 const wait=t=>new Promise(r=>setTimeout(r,t)),stat=t=>$('lbs').textContent=t;
@@ -30,7 +34,7 @@ function apply(o){if(o.i!=null)me=o.i;L={...o,i:undefined};const q=mine();if(q){
 export const helping=()=>mine()?.[5]||0,canHelp=won=>!!L?.s&&!!lob&&(helping()>0||won&&L.n>1);
 export function openHelp(){if(helping())return lob?.tell(['help',0]);$('helpw').hidden=false;document.exitPointerLock?.();helpDraw()}
 export const closeHelp=()=>{if($('helpw').hidden)return;$('helpw').hidden=true;api?.back()};
-function helpDraw(){const g=mine()?.[3],box=$('hpg');box.textContent='';let n=0;for(let i=1;i<=L.n;i++){const u=L.m.filter(p=>p[3]===i&&p[4]);if(i===g||!u.length)continue;n++;const p=L.p?.[i],b=document.createElement('button'),h=document.createElement('b'),s=document.createElement('small'),w=document.createElement('small');h.textContent=`${i}모둠`;s.textContent=!p?'들어가는 중':p[2]===2?`${josa(ZN[p[0]].n,'을','를')} 끝냈습니다`:p[2]===1?`${ZN[p[0]].n}, 대왕 젤리와 싸우는 중`:`${ZN[p[0]].n}, 봉인석 ${p[1]} / ${ZN[p[0]].need}`;w.textContent=u.map(q=>q[1]).join(', ');b.append(h,s,w);b.disabled=u.length>=6||!p;api.tap(b,()=>{closeHelp();lob?.tell(['help',i])});box.append(b)}$('hpt').textContent=n?'도와줄 모둠을 누르세요. 언제든 우리 모둠으로 돌아올 수 있습니다.':'지금 놀이 중인 다른 모둠이 없습니다.'}
+function helpDraw(){const g=mine()?.[3],box=$('hpg');box.textContent='';let n=0;for(let i=1;i<=L.n;i++){const u=L.m.filter(p=>p[3]===i&&p[4]);if(i===g||!u.length)continue;n++;const cnt=L.m.filter(p=>(p[5]||p[3])===i||p[3]===i).length,p=L.p?.[i],b=document.createElement('button'),h=document.createElement('b'),s=document.createElement('small'),w=document.createElement('small');h.textContent=`${i}모둠`;s.textContent=!p?'들어가는 중':p[2]===2?`${josa(ZN[p[0]].n,'을','를')} 끝냈습니다`:p[2]===1?`${ZN[p[0]].n}, 대왕 젤리와 싸우는 중`:`${ZN[p[0]].n}, 봉인석 ${p[1]} / ${ZN[p[0]].need}`;w.textContent=u.map(q=>q[1]).join(', ');b.append(h,s,w);b.disabled=cnt>=6||!p;api.tap(b,()=>{closeHelp();lob?.tell(['help',i])});box.append(b)}$('hpt').textContent=n?'도와줄 모둠을 누르세요. 언제든 우리 모둠으로 돌아올 수 있습니다.':'지금 놀이 중인 다른 모둠이 없습니다.'}
 export const newEl=e=>lob?.tell(['le',e]);
 function draw(){const q=mine(),g=q?.[3]||0;$('lbc').textContent=code;const box=$('lbg');box.textContent='';
  for(let i=1;i<=L.n;i++){const u=L.m.filter(p=>(p[5]||p[3])===i),b=document.createElement('button');b.className=i===g?'on':'';b.disabled=i!==g&&u.length>=4;b.setAttribute('aria-pressed',i===g);const h=document.createElement('b');h.textContent=`${i}모둠`;const n=document.createElement('small');n.textContent=`${u.length} / 4`;b.append(h,n);for(const p of u){const s=document.createElement('span');s.textContent=p[1];s.style.setProperty('--c',EL[p[2]].c);if(p[0]===me)s.className='me';if(!p[4])s.style.opacity=.45;b.append(s)}b.onclick=()=>{api.full();if(i!==g)lob.tell(['g',i])};box.append(b)}

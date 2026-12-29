@@ -32,10 +32,10 @@ const mkTG=()=>RK.set([
  ...SOIL.map((r,i)=>({...r,y:Y(r,.2),r:1.6,ar:1.2,e:[2],on:P=>!P.safe,cd:1,f:P=>{P.wt[i]=60;return safe(P)||(P.rd[i]?'soil':'soil0')}})),
  {...BAT,y:Y(BAT,1.3),r:1,ar:1,e:[3],on:P=>!P.lok,f:P=>{P.bat=30;return 'bat'}},
  ...SWT.map((r,i)=>({...r,y:Y(r,1.2),r:.7,ar:.75,e:[3],on:P=>!P.lok,f:P=>{P.sw[i]^=1;P.pr=0;return P.sw[i]?'swp':'sws'}})),
- {...WIRE,y:Y(WIRE,1),r:1.1,ar:1,e:[0,2],on:P=>!P.lok,f:(P,W,el)=>{if(el===2){if(P.bat<=0)return 0;P.bat=0;return 'leak'}P.hot=0;P.col=9;return 'cool'}},
+ {...WIRE,y:Y(WIRE,1),r:1.1,ar:1,e:[0,2],on:P=>!P.lok,f:(P,W,el)=>{if(el===2){if(P.bat<=0)return 0;P.bat=P.pr=0;return 'leak'}P.hot=0;P.col=9;return 'cool'}},
  ...COILS.map((r,i)=>({...r,y:CT+.9,r:.8,ar:.95,e:[3],on:P=>!P.cd||1,f:P=>{P.m[i]^=1;return 'pol'+P.m[i]}})),
  ...EL3.map((r,i)=>({...r,y:Y(r,1.9),r:.8,ar:.8,e:[2,3],on:P=>!P.eok,f:(P,W,el)=>{if(el===2){if(!P.q[i])return 0;P.q[i]=0}else{if(P.q[i]>=3)return 'full';P.q[i]++}if(eq(P.q,QT)){P.eok=1;return 'eok'}return el===2?'drain':'chg'}})),
- ...PP.map((r,i)=>({...r,y:Y(r,1.8),r:.8,ar:.9,e:[1,2,3],on:P=>!P.pok,cd:.4,f:(P,W,el)=>{if(el===3)return 'ring'+i;const o=P.lv[i];P.lv[i]=clamp(o+(el===2?1:-1),0,3);if(P.lv[i]===o)return el===2?'brim':0;if(eq(P.lv,LT)){P.pok=1;return 'pok'}return (el===2?'fill':'boil')+i}})),
+ ...PP.map((r,i)=>({...r,y:Y(r,1.8),r:.8,ar:.9,e:[1,2,3],on:P=>!P.pok,cd:.3,f:(P,W,el)=>{if(el===3)return 'ring'+i;const o=P.lv[i];P.lv[i]=clamp(o+(el===2?1:-1),0,3);if(P.lv[i]===o)return el===2?'brim':0;if(eq(P.lv,LT)){P.pok=1;return 'pok'}return (el===2?'fill':'boil')+i}})),
  {...BELL,y:Y(BELL,1.7),r:.9,ar:.9,e:[3],cd:2,f:()=>'bell'},
  {...WH,y:Y(WH,1.9),r:1.5,ar:1.7,e:[1,2],on:P=>!P.gok,cd:.12,f:(P,W,el,big)=>{if(el===1){if(!P.frz)return 0;P.frz=0;return 'axle'}if(P.frz)return 'stuck';P.sp=Math.min(1,P.sp+(big?.42:.13));return P.sp>.8?'spin2':'spin1'}}]);
 function tickP(W,dt){const P=W.P;let r=0;P.wt=P.wt.map(v=>{if(v>0&&!P.safe&&(v-=dt)<=0){r=1;v=0}return v});P.col=Math.max(0,P.col-dt);
@@ -101,7 +101,7 @@ export function build(){return addZone(2,{fog:'#4c5476',fr:[50,260],sun:['#c4d2f
  const cart=new T.Group;cart.position.set(CX[0],CT-.28,RZ);S.add(cart);part(cart,new T.BoxGeometry(3.4,.3,3),wood,0,.13,0,L);part(cart,new T.BoxGeometry(3.6,.16,.3),steel,0,.05,-1.5,null);part(cart,new T.BoxGeometry(3.6,.16,.3),steel,0,.05,1.5,null);for(const s of [-1,1])part(cart,new T.BoxGeometry(.3,.5,1.4),redM,s*1.75,-.12,0,L2);for(const a of [-1,1])for(const b of [-1,1])part(cart,cyl(.06,.06,.8,6),steel,a*1.55,.6,b*1.35,null);
  const brg=new T.Group;S.add(brg);for(let x=CX[0]-2;x<CX[3]+2;x+=.9)part(brg,new T.BoxGeometry(.74,.14,2.4),wood,x,CT-.09,RZ,L2);
  let cx=CX[0],dx=0,bridge=0;const deck=(x,z,y)=>{if(y>CT-.95&&Math.abs(z-RZ)<1.55&&(Math.abs(x-cx)<1.8||bridge&&x>CX[0]-2.6&&x<CX[3]+2.6))return CT;return -99};
- const carry=m=>{if(dx&&m.on&&Math.abs(m.y-CT)<.3&&Math.abs(m.z-RZ)<1.55&&Math.abs(m.x-cx)<1.9)m.x+=dx};
+ const carry=m=>{if(dx&&m.on&&Math.abs(m.y-CT)<.3&&Math.abs(m.z-RZ)<1.55&&Math.abs(m.x+dx-cx)<1.9)m.x+=dx};
  /* 금속박 제단 */
  const bl=(g,w,h,n,ln)=>{g.strokeStyle='#3a3340';g.lineWidth=ln;const c=w/2,a=n*.33;g.beginPath();g.moveTo(c,8);g.lineTo(c,h*.36);g.stroke();g.strokeStyle='#c08a1e';g.lineWidth=ln*1.6;for(const s of [-1,1]){g.beginPath();g.moveTo(c,h*.36);g.lineTo(c+s*Math.sin(a)*h*.52+s*ln*.7,h*.36+Math.cos(a)*h*.52);g.stroke()}};
  const scopes=EL3.map((q,i)=>{const g=g0(q.x,q.z);part(g,cyl(.5,.7,1,8),slate2,0,.45,0,L);part(g,sph(.62,1,1.05,1,20),glass,0,1.65,0,null);part(g,cyl(.07,.07,1,8),steel,0,2.1,0,null);part(g,cyl(.42,.42,.08,16),steel,0,2.62,0,L2);const f=[-1,1].map(s=>{const a=new T.Group;a.position.set(0,1.75,0);a.rotation.order='YXZ';g.add(a);const m=part(a,new T.BoxGeometry(.015,.62,.2),toonM('#e8b93a'),0,-.31,0,null);return a});const t=K.plaque(1.1,1.1,200,(c,w,h)=>bl(c,w,h,QT[i],9));t.position.set(.1,3.7,0);t.rotation.y=PI/2;g.add(t);const t2=t.clone();t2.rotation.y=-PI/2;t2.position.x=-.1;g.add(t2);part(g,new T.BoxGeometry(.16,1.3,1.3),slate2,0,3.7,0,L);part(g,cyl(.05,.05,1.1,6),iron,0,3,-.6,null);part(g,cyl(.05,.05,1.1,6),iron,0,3,.6,null);solid(q.x,q.z,.7,2.6);return {f,a:.33*freshP().q[i],y:g.position.y}});

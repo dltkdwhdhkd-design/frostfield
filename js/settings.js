@@ -6,8 +6,8 @@ const get=k=>{try{return localStorage.getItem('ff-'+k)}catch{}},put=(k,v)=>{try{
 const ACT=[['fwd','앞으로','KeyW'],['back','뒤로','KeyS'],['left','왼쪽으로','KeyA'],['right','오른쪽으로','KeyD'],['run','달리기','ShiftLeft'],['jump','점프, 활공','Space'],['s0','기본 마법','Mouse0'],['s1','강한 마법','Mouse2'],['s2','탐험 마법','KeyE'],['e1','얼음으로 바꾸기','Digit1'],['e2','불로 바꾸기','Digit2'],['e3','물로 바꾸기','Digit3'],['e4','번개로 바꾸기','Digit4'],['map','지도','Tab'],['tip','힌트','KeyH'],['mark','위치 표시','KeyF'],['view','시점 바꾸기','KeyV'],['mute','소리 끄기','KeyM'],['set','설정','KeyO']];
 export const KB={},OPT={look:1,inv:0,shake:1};
 const def=()=>{for(const [a,,k] of ACT)KB[a]=k};def();
-{let o={};try{o=JSON.parse(get('keys')||'{}')}catch{}const u=new Set;for(const [a] of ACT)if(typeof o[a]==='string')KB[a]=o[a];for(const [a] of ACT){if(u.has(KB[a])){def();break}u.add(KB[a])}
- try{Object.assign(OPT,JSON.parse(get('opt')||'{}'))}catch{}}
+{let o={};try{o=JSON.parse(get('keys'))||{}}catch{}const u=new Set;for(const [a] of ACT)if(typeof o[a]==='string'&&!/Enter$/.test(o[a]))KB[a]=o[a];for(const [a] of ACT){if(u.has(KB[a])){def();break}u.add(KB[a])}
+ try{Object.assign(OPT,JSON.parse(get('opt')||'{}'))}catch{}if(!(OPT.look>=.3&&OPT.look<=2.5))OPT.look=1}
 const ARW={ArrowUp:'fwd',ArrowDown:'back',ArrowLeft:'left',ArrowRight:'right',ShiftRight:'run'};
 /* 눌린 키가 무엇을 하는지. 화살표는 다른 일을 맡기지 않았으면 이동에도 쓴다 */
 export const actOf=c=>{for(const a in KB)if(KB[a]===c)return a;return ARW[c]||null};
@@ -29,7 +29,7 @@ function build(){const d=document.createElement('div');d.id='setw';d.hidden=true
  $('stx').onclick=()=>openSet(false);$('str').onclick=()=>{def();cap=null;saveK();say('처음 키로 되돌렸습니다.')};d.onclick=e=>{if(e.target===d&&!cap)openSet(false)}}
 const say=t=>$('stm').textContent=t;
 function drawKeys(){$('stk').innerHTML=ACT.map(([a,l])=>`<div class="sk1"><span>${l}</span><button data-a="${a}" class="${cap===a?'on':''}">${cap===a?'새 키를 누르세요':keyName(KB[a])}</button></div>`).join('');$('stk').querySelectorAll('button').forEach(b=>b.onclick=()=>{b.blur();if(performance.now()-capT<250)return;cap=b.dataset.a;say('바꿀 키나 마우스 단추를 누르세요. Esc를 누르면 그대로 둡니다.');drawKeys()})}
-let capT=0;function assign(c){const a=cap,n=ACT.find(q=>q[0]===a)[1];if(/^(Control|Alt|Meta|F\d|ContextMenu|Escape)/.test(c))return say('Ctrl, Alt, 윈도, F 키는 브라우저가 쓰는 키라 고를 수 없습니다. 다른 키를 누르세요.');const o=actOf(c),own=o&&KB[o]===c?o:null;if(own&&own!==a){KB[own]=KB[a];say(`${n}: ${keyName(c)}. ${ACT.find(q=>q[0]===own)[1]}에 쓰던 키라서 서로 맞바꾸었습니다.`)}else say(`${n}: ${keyName(c)}`);KB[a]=c;cap=null;capT=performance.now();saveK()}
+let capT=0;function assign(c){const a=cap,n=ACT.find(q=>q[0]===a)[1];if(/^(Control|Alt|Meta|F\d|ContextMenu|Escape)/.test(c))return say('Ctrl, Alt, 윈도, F 키는 브라우저가 쓰는 키라 고를 수 없습니다. 다른 키를 누르세요.');if(/Enter$/.test(c))return say('Enter는 다음 지역으로 갈 때 쓰는 키라 고를 수 없습니다. 다른 키를 누르세요.');const o=actOf(c),own=o&&KB[o]===c?o:null;if(own&&own!==a){KB[own]=KB[a];say(`${n}: ${keyName(c)}. ${ACT.find(q=>q[0]===own)[1]}에 쓰던 키라서 서로 맞바꾸었습니다.`)}else say(`${n}: ${keyName(c)}`);KB[a]=c;cap=null;capT=performance.now();saveK()}
 addEventListener('keydown',e=>{if(!cap)return;e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;if(e.code==='Escape'){cap=null;say('');drawKeys();return}assign(e.code||'')},true);
 addEventListener('mousedown',e=>{if(!cap)return;e.preventDefault();e.stopImmediatePropagation();assign('Mouse'+e.button)},true);
 export function openSet(v){if(v===on)return;on=v;cap=null;$('setw').hidden=!v;if(v){for(const k of ['all','sfx','mus','amb']){const n=Math.round(A.vol[k]*100);$('v-'+k).value=n;$('v-'+k+'o').textContent=n}$('v-off').checked=A.mute;$('o-look').value=OPT.look*100;$('o-looko').textContent=Math.round(OPT.look*100);$('o-inv').checked=!!OPT.inv;$('o-shake').checked=!!OPT.shake;say('바꾸고 싶은 키를 누른 다음 새 키를 누르세요.');drawKeys()}H.open?.(v)}

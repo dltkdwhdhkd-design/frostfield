@@ -1,7 +1,7 @@
 // 소리: 모두 그때그때 만들어 낸다. 효과음, 주변 소리, 배경 음악의 크기를 따로 바꿀 수 있다
 import {rr} from './base.js';
 let AC=null,MG,SG,BG,UG,nb,wf=null,rum=null;export const A={mute:false,vol:{all:.7,sfx:.8,mus:.45,amb:.6}};
-try{Object.assign(A.vol,JSON.parse(localStorage.getItem('ff-vol')||'{}'))}catch{}
+try{Object.assign(A.vol,JSON.parse(localStorage.getItem('ff-vol')||'{}'))}catch{}for(const k in A.vol)if(!(A.vol[k]>=0&&A.vol[k]<=1))A.vol[k]=.8;
 const apply=()=>{if(!AC)return;const t=AC.currentTime,v=A.vol;MG.gain.setTargetAtTime(A.mute?0:v.all*v.all,t,.02);SG.gain.setTargetAtTime(v.sfx*1.1,t,.02);BG.gain.setTargetAtTime(v.amb*1.6,t,.02);UG.gain.setTargetAtTime(v.mus,t,.05)};
 export function setVol(k,v){A.vol[k]=v;try{localStorage.setItem('ff-vol',JSON.stringify(A.vol))}catch{}apply()}
 export function audio(){if(AC){AC.resume?.();return}try{AC=new (window.AudioContext||webkitAudioContext)();const cp=AC.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=6;cp.connect(AC.destination);[MG,SG,BG,UG]=[0,0,0,0].map(()=>AC.createGain());MG.gain.value=0;MG.connect(cp);for(const g of [SG,BG,UG])g.connect(MG);apply();nb=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;

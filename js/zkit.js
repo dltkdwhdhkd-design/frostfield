@@ -13,7 +13,7 @@ export function lay(paths,sites){const pathD=(x,z)=>{let d=z>-128&&z<122?Math.ab
 /* 장치: {x,z,y,r,ar,e,on,f(P,W,el,big)→소식} */
 export function rules(){let TG=[];return {set:t=>{TG=t},aimT:function*(W){for(const t of TG)if(t.ar&&(!t.on||t.on(W.P)))yield t},
  touchP(W,el,x,z,r,send){TG.forEach((t,i)=>{if(t.e.includes(el)&&(!t.on||t.on(W.P))&&hyp(t.x-x,t.z-z)<r+t.r)send(i,r>1.5?1:0)})},
- ruleP(W,id,el,big){const t=TG[id],cl=W.cl??={};if(!t||!t.e.includes(el)||t.on&&!t.on(W.P))return 0;W.at=t;const c=id+'_'+el;if(cl[c]>W.T)return 0;cl[c]=W.T+(t.cd||.3);return t.f(W.P,W,el,big)}}}
+ ruleP(W,id,el,big){const t=TG[id],cl=W.cl??={};if(!t||!t.e.includes(el)||t.on&&!t.on(W.P))return 0;W.at=t;const c=id+'_'+el;if(cl[c]>W.C)return 0;cl[c]=W.C+(t.cd||.22);return t.f(W.P,W,el,big)}}}
 export function kitFor(i,seed,o){let s=seed;const R=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296},S=ZG[i],L=line(.03),L2=line(.018),g0=(x,z,y=gH(x,z))=>grp(x,z,y,S),free=(x,z,m)=>o.clr(x,z)>m&&gH(x,z)>.8,steep=(x,z)=>hyp(gH(x+1,z)-gH(x-1,z),gH(x,z+1)-gH(x,z-1))>1.5;
  const lump=(r,x,z,sy,k0=.7,k1=.6,d=2)=>{const g=new T.IcosahedronGeometry(r,d),p=g.attributes.position;for(let q=0;q<p.count;q++){const X=p.getX(q),Y=p.getY(q),Z=p.getZ(q),k=k0+k1*vn(X/r*1.6+x+9,Z/r*1.6+Y/r*1.3+z+9);p.setXYZ(q,X*k,Y*k*sy,Z*k)}g.deleteAttribute('uv');g.computeVertexNormals();return g};
  const spot=(f,n,tries,d0=0)=>{for(let q=0,c=0;q<tries&&c<n;q++){const a=R()*TAU,d=d0+Math.sqrt(R())*(140-d0),x=Math.cos(a)*d,z=Math.sin(a)*d;if(f(x,z))c++}};
