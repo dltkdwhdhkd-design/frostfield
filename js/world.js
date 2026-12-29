@@ -94,7 +94,7 @@ const grass=new T.Mesh(gg,patch(Object.assign(new T.MeshLambertMaterial({side:T.
   attribute vec4 ofs;varying vec3 vC;uniform sampler2D hT,cT,nT,sT;uniform float t,wide;uniform vec2 cc;uniform vec4 push[12];float hh(vec2 w){return texture2D(hT,${HUV}).r;}\n${GST}`)
   .replace('#include <beginnormal_vertex>',`vec2 w=ofs.xy*${PS}.;w+=floor((cc-w)/${PS}.+.5)*${PS}.;float h0=hh(w);vec3 objectNormal=normalize(vec3(h0-hh(w+vec2(1.2,0.)),1.2,h0-hh(w+vec2(0.,1.2))));`)
   .replace('#include <begin_vertex>',`vec4 q=texture2D(cT,w/${W}.+.5);float y=position.y;vec3 g=gst(w);float f=g.x;
-   float ed=1.-smoothstep(${PS*.36},${PS*.49},distance(w,cc));ed*=smoothstep(.5,1.7,distance(w,cameraPosition.xz));float bn=gbn(w),hb=smoothstep(.10,.55,bn+(ofs.z-.5)*.35)*g.z;float len=q.a*(.44+.5*ofs.z)*ed*step(max(abs(w.x),abs(w.y)),${W/2-2}.)*(1.-g.z*.74*(1.-hb*.75));if(q.a<.12)len=0.;
+   float ed=1.-smoothstep(${PS*.36},${PS*.49},distance(w,cc));ed*=smoothstep(.5,1.7,distance(w,cameraPosition.xz));float bn=gbn(w),hb=smoothstep(.10,.55,bn+(ofs.z-.5)*.35)*g.z;float len=q.a*(.44+.5*ofs.z)*ed*step(max(abs(w.x),abs(w.y)),${W/2-2}.)*(1.-g.z*.74*(1.-hb*.75))*(1.-g.y*.62*(1.-f));if(q.a<.12)len=0.;
    float an=ofs.w*6.283,ca=cos(an),sa=sin(an);vec3 p=vec3(position.x*ca-position.z*sa,0.,position.x*sa+position.z*ca)*(1.+ofs.z*.5)*wide*smoothstep(0.,.15,len);
    float gust=texture2D(nT,w*.018+vec2(t*.035,t*.02)).r;vec2 bend=vec2(.75,.45)*(gust*gust*1.5-.1)+vec2(sin(t*2.3+w.x*1.3+an),cos(t*1.9+w.y*1.7))*.09;bend*=1.-f*.85;bend+=vec2(ca,sa)*(.22+g.y*.35);
    for(int i=0;i<12;i++){vec2 d=w-push[i].xy;float l=length(d),k=1.-smoothstep(push[i].z*.35,push[i].z,l);bend+=d/max(l,.01)*k*1.5;len*=1.-k*.45;}
