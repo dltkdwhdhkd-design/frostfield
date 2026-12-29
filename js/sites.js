@@ -2,6 +2,7 @@
 import {T,V3,PI,TAU,clamp,lerp,rr,hyp,scene,cam} from './base.js';
 import {solid,gH,FIRES,COIL,GAPS,LEAK,SEALS,MILL,GATE,DRAFT,MESA,CAMP,toonM,toonP,kit,kitM,part,sph,line,U,WL} from './world.js';
 import {iceMat,beam,flame,P,mist,shards,bolt,flash} from './fx.js';
+import {tongue} from './spell.js';
 import {MD,TX} from './models.js';
 const stone=toonM('#a89f99'),wood=toonM('#7d5a3b'),dark=toonM('#4d3a2c'),thatch=toonM('#cda453'),clay=toonM('#e3d2b0'),copper=toonM('#c4743a'),cloth=toonM('#d9c69c'),red=toonM('#b8503c'),L=line(.03);
 export const grp=(x,z,y=gH(x,z))=>{const g=new T.Group;g.position.set(x,y,z);scene.add(g);return g};
@@ -42,7 +43,7 @@ export function sitesTick(dt,time,W){
  spin=lerp(spin,W.mill?1:0,clamp(dt*.6));wheel.rotation.z-=spin*dt*1.4;cageY=lerp(cageY,W.mill?-3.6:0,clamp(dt*.9));cage.position.y=gH(cage.position.x,cage.position.z)+cageY;
  if(spin>.2&&Math.random()<spin*.7){const p=new V3(rr(-2.2,1.6),-1.3,rr(-.5,.5)).add(wheel.position).applyMatrix4(mill.matrixWorld);P(p.x,Math.max(p.y,WL),p.z,rr(-1,1),rr(1,2.6),rr(-1,1),rr(.06,.14),.6,[.7,.9,.95],{g:9})}
  spark.rotation.y=time*2;const all=W.fire.every(f=>f>0);
- fires.forEach((g,i)=>{if(W.fire[i]>0){const f=FIRES[i];if(Math.random()<dt*34)flame(f.x,g.position.y+.35,f.z,.28,W.fire[i]<6?.6:1.05)}});if(Math.random()<dt*22)flame(CAMP.x+3.2,gH(CAMP.x+3.2,CAMP.z-3)+.3,CAMP.z-3,.22,.8);
+ fires.forEach((g,i)=>{if(W.fire[i]>0){const f=FIRES[i];const w=W.fire[i]<6?.6:1;if(Math.random()<dt*13)tongue(f.x+rr(-.32,.32),f.z+rr(-.32,.32),rr(1.1,1.9)*w,rr(.75,1.05)*w,{y:g.position.y+.22,life:rr(.55,.9)});if(Math.random()<dt*7)P(f.x,g.position.y+.8,f.z,rr(-.5,.5),rr(1.5,3.4),rr(-.5,.5),.07,rr(.8,1.5),[2,.9,.2])}});if(Math.random()<dt*10)tongue(CAMP.x+3.2+rr(-.2,.2),CAMP.z-3+rr(-.2,.2),rr(.7,1.15),rr(.5,.7),{y:gH(CAMP.x+3.2,CAMP.z-3)+.2,life:rr(.5,.85)});
  const k=ups.indexOf(hill);if(all&&k<0)ups.push(hill);if(!all&&k>=0)ups.splice(k,1);
  for(let i=ups.length-1;i>=0;i--){const u=ups[i];if(u!==hill&&(u.t-=dt)<=0){ups.splice(i,1);continue}const b=gH(u.x,u.z);for(let j=0;j<(u===hill?3:1);j++)if(Math.random()<dt*42){const a=rr(0,TAU),d=Math.sqrt(Math.random())*u.r;P(u.x+Math.cos(a)*d,b+rr(0,(u.top-b)*.7),u.z+Math.sin(a)*d,-Math.sin(a)*1.6,rr(5,8),Math.cos(a)*1.6,rr(.06,.13),rr(.7,1.2),[1.5,1.05,.6],{a:.8})}if(Math.random()<dt*7)mist(u.x,b+rr(1,(u.top-b)*.8),u.z,1,u.r*.6,.055,[1,.93,.82])}
  GAPS.forEach((q,i)=>{if(W.gap[i]>0&&Math.random()<dt*8)P(q.x+rr(-1.3,1.3),gH(q.x,q.z)+.08,q.z+rr(-.5,.5),0,rr(.3,.8),0,.07,.5,[.5,.8,1.4])});

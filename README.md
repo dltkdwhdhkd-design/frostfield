@@ -75,7 +75,7 @@
 ## 구조
 
 - `js/world.js` 지형, 풀, 물, 얼고 젖고 탄 자리 / `js/puzzles.js` 퍼즐 규칙과 장치, `js/sites.js` 봉인석과 관문, `js/extra.js` 폭포·둥지·전망대·전송석·상자·벽화, `js/map.js` 지도 / `js/actors.js` 마법사와 젤리 / `js/models.js` 모델 불러오기
-- `js/game.js` 규칙과 조작 / `js/net.js` 접속, `js/class.js` 수업 방(선생님), `js/lobby.js` 수업 방(학생), `js/watch.js` 중계 / `js/fx.js` 효과 / `js/audio.js` 소리 / `js/base.js` 화질
+- `js/game.js` 규칙과 조작 / `js/fx.js` 얼음 기둥과 입자, `js/spell.js` 불·물·번개 입체 효과 / `js/net.js` 접속, `js/class.js` 수업 방(선생님), `js/lobby.js` 수업 방(학생), `js/watch.js` 중계 / `js/fx.js` 효과 / `js/audio.js` 소리 / `js/base.js` 화질
 - `assets/models`, `assets/tex` 그림(1차 8장, 2차)을 보고 만든 모델과 질감. `tools/` 는 그것을 만든 Blender 스크립트 (`chars.py` 마법사와 지팡이, `props.py` 돌거인·방앗간·야영지, `props2.py` 전망대·전송석·상자·둥지·젤리 갑옷, `models.py` 비석·관문·젤리)
 
 접속은 방장과 직접 연결(WebRTC)을 먼저 쓰고, 막히면 공개 MQTT 중계로 넘어갑니다. 서버와 가입이 필요 없습니다.
