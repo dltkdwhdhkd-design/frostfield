@@ -86,7 +86,7 @@ function hostHit(pid,id,t,d,chill,up,kx,kz,chain){const f=foes.get(id);if(!f||f.
  if(f.type===2&&f.stage===3){if(f.stun>0)mul=1.6;else{mul=.15;if(t===2||t===0){f.heat-=t===2?(d<5.5?.11:.30):chill>=1?.26:.09;if(f.heat<=0){f.heat=0;f.stun=7;bp(4)}}chill=0}}
  const cold=fx;fx=0; // 1 산산조각 2 얼음 3 녹음 4 김 5 감전
  const wet=f.wet>0;if(f.ice>0&&(t===3||t===0&&chill<1)){fx=1;d=d*3+18;f.ice=0;f.chill=0;if(f.type===2&&f.stage===1){mul=0;f.arm--;f.hp=f.max*(f.arm?.86:.72);f.wet=0;after(.05,()=>bp(f.arm?1:2));if(!f.arm)after(.5,()=>split(f))}}
- else if(t===0){f.burn=0;f.chill+=f.big?chill*(wet?1.55:.42):chill*(wet?2:1);if(!f.ice&&f.chill>=1){f.ice=f.big?5:4.2;f.chill=0;fx=2}}
+ else if(t===0){f.burn=0;f.chill+=f.big?chill*(wet?1.55:.42):chill*(wet?2:1);if(!(f.ice>0)&&f.chill>=1){f.ice=f.big?5:4.2;f.chill=0;fx=2}}
  else if(t===1){if(f.ice>0){f.ice=0;f.wet=6;d*=1.6;fx=3}else if(wet){f.wet=f.type===1?1:0;d*=.8;fx=4}else if(!f.arm&&!f.big&&f.type!==6)f.burn=4}
  else if(t===2){f.burn=0;f.wet=f.big?14:8}
  else if(t===3&&(wet||f.type===7&&f.arm)){d*=2;fx=5;if(!chain)for(const g of [...foes.values()])if(g!==f&&g.wet>0&&hyp(g.x-f.x,g.z-f.z)<9)after(.07,()=>hostHit(pid,g.id,3,d*.4,0,0,0,0,id))}
@@ -127,7 +127,7 @@ function hostTick(dt){W.T+=W.phase<2?dt:0;const ps=team().filter(p=>!p.down);if(
  for(const f of foes.values()){if(f.gone)continue;f.hot=Math.max(0,f.hot-dt);let t=null,d=1e9;for(const p of ps){const q=hyp(p.x-f.x,p.z-f.z);if(q<d){d=q;t=p}}const slow=1-clamp(f.chill)*.6;
   if(f.burn>0){f.burn-=dt;f.hp-=5*dt*(f.big?2:1);f.pct=f.hp/f.max;if(f.hp<=0){f.hp=.1;hostHit(-1,f.id,1,1,0,0,0,0);continue}}
   f.wet=f.type===1?9:Math.max(0,f.wet-dt);if(f.type===7&&f.arm&&f.wet>0&&(f.rust+=dt/3.6)>=1){f.arm=0;const m=['x',f.id,9,0,0,-1,0];toAll(m);onMsg(null,m)}
-  if(f.ice>0){f.ice-=dt;f.vx=f.vz=0}else{f.chill=Math.max(0,f.chill-dt*(f.big&&f.wet>0?0:.1));const see=t&&d<(f.big||f.mini?42:f.nest?18:14)&&!(f.stun>0);if(f.type===3){if(f.hid){if(t&&d<5.6){f.hid=0;f.st=0}else continue}else if(see)f.idle=0;else if((f.idle+=dt)>7&&!f.air){f.hid=1;f.idle=0;f.vx=f.vz=0}}f.st-=dt*slow*(f.stun>0?0:1);
+  if(f.ice>0){f.ice=Math.max(0,f.ice-dt);f.vx=f.vz=0}else{f.chill=Math.max(0,f.chill-dt*(f.big&&f.wet>0?0:.1));const see=t&&d<(f.big||f.mini?42:f.nest?18:14)&&!(f.stun>0);if(f.type===3){if(f.hid){if(t&&d<5.6){f.hid=0;f.st=0}else continue}else if(see)f.idle=0;else if((f.idle+=dt)>7&&!f.air){f.hid=1;f.idle=0;f.vx=f.vz=0}}f.st-=dt*slow*(f.stun>0?0:1);
    if(f.st<=0&&!f.air){let a;const qz=!f.big&&!f.nest&&!f.mini&&quiet(f.x,f.z);if(qz)a=Math.atan2(f.hz-f.z,f.hx-f.x);else if(see)a=Math.atan2(t.z-f.z,t.x-f.x)+rr(-.15,.15);else{a=rr(0,TAU);if(hyp(f.x-f.hx,f.z-f.hz)>7)a=Math.atan2(f.hz-f.z,f.hx-f.x)}const p=see?(f.big?clamp(d*.85,2,8.5):rr(3.6,5)):rr(1.4,2.4);const nx=f.x+Math.cos(a)*p*.6,nz=f.z+Math.sin(a)*p*.6,ok=f.big||(gH(nx,nz)>.05||at(FROST,nx,nz)>.36)&&gH(nx,nz)-f.y<1.8&&(f.nest||f.mini||qz||!quiet(nx,nz));if(ok){f.vx=Math.cos(a)*p*slow;f.vz=Math.sin(a)*p*slow}f.vy=f.big?8.8:rr(4,5.2);f.air=true;f.ty=Math.atan2(-Math.cos(a),-Math.sin(a));f.st=see?(f.big?rr(1.1,1.6):rr(.55,1)):rr(1.4,3.2)}}
   if(f.air||f.vy>0)f.vy-=(f.big?15:14)*dt;let nx=f.x+f.vx*dt,nz=f.z+f.vz*dt;if(gH(nx,nz)>f.y+1.1&&!f.big){f.vx=f.vz=0;nx=f.x;nz=f.z}f.x=nx;f.z=nz;if(!f.air){f.vx*=Math.exp(-dt*6);f.vz*=Math.exp(-dt*6)}K.bump(f,f.big?.6:f.r*.7);
   for(const g of foes.values())if(g!==f&&!f.big){const ex=f.x-g.x,ez=f.z-g.z,e=hyp(ex,ez),m=(f.r+g.r)*.95;if(e<m&&e>.01){f.x+=ex/e*(m-e)*.5;f.z+=ez/e*(m-e)*.5}}
