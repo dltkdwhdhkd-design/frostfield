@@ -1,5 +1,6 @@
 // 폭포 동굴, 젤리 둥지, 전망대, 전송석, 보물 상자, 벽화, 닫힌 동굴
-import {T,V3,PI,TAU,clamp,lerp,rr,hyp,scene} from './base.js';
+import {T,V3,PI,TAU,clamp,lerp,rr,hyp,ZG} from './base.js';
+const scene=ZG[0];
 import {gH,solid,FALL,NEST,LOOK,TPS,CHESTS,MURALS,CAVES,MESA,toonM,toonP,kit,kitM,part,sph,line,U,WL} from './world.js';
 import {iceMat,P as pt,mist,shards,cryG} from './fx.js';
 import {MD,TX} from './models.js';

@@ -1,6 +1,7 @@
 // 교사용 중계 화면: 여러 방을 참가하지 않고 지켜본다. ?teacher 로 연다
 import {$,hyp,EL,rr,params} from './base.js';
-import {SEALS,GATE,ARENA,CAMP,LOOK} from './world.js';
+import {GATE,ARENA,CAMP,LOOK} from './world.js';
+import {ZN} from './zones.js';
 import {Net} from './net.js';
 import {A,mute,audio} from './audio.js';
 import {startClass,setHold,held,running,show} from './class.js';
@@ -8,10 +9,10 @@ const rooms=[];let act=null,api=null,turnOn=false,turnT=0,uiT=0;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const mmss=t=>`${t/60|0}분 ${String(t%60).padStart(2,'0')}초`,cnt=r=>r.w?r.w[1].reduce((a,b)=>a+b,0):0;
 const store=()=>{try{sessionStorage.setItem('ff-rooms',rooms.filter(r=>!r.g).map(r=>r.code).join(','))}catch{}};
-const where=(x,z)=>{for(const s of SEALS)if(hyp(s.x-x,s.z-z)<22)return s.n;if(hyp(x-ARENA.x,z-ARENA.z)<24)return '관문 너머';if(hyp(x-GATE.x,z-GATE.z)<14)return '관문 앞';if(hyp(x-CAMP.x,z-CAMP.z)<18)return '야영지';if(hyp(x-LOOK.x,z-LOOK.z)<8)return '전망대';return '들판'};
+const zn=r=>ZN[r.w?.[9]|0],where=(x,z)=>{const Z=api.Z();for(const s of Z.SEALS)if(hyp(s.x-x,s.z-z)<22)return s.n;if(hyp(x-ARENA.x,z-ARENA.z)<24)return '관문 너머';if(hyp(x-GATE.x,z-GATE.z)<14)return '관문 앞';if(hyp(x-CAMP.x,z-CAMP.z)<18)return '야영지';if(!Z.i&&hyp(x-LOOK.x,z-LOOK.z)<8)return '전망대';return Z.i?'협곡':'들판'};
 /* 방에서 온 소식. 보고 있는 방만 3D로 넘기고, 나머지는 요약만 남긴다 */
-function got(r,m){r.seen=performance.now();const k=m[0];if(k==='w'){const n=m[1].reduce((a,b)=>a+b,0);if(r.n==null||n!==r.n||m[6]<r.w?.[6]-5)r.at=n?m[6]:0;r.n=n;r.w=m}
- if(k==='pl')r.pl=m[1];if(k==='s'){r.s=m;r.boss=m[2].find(f=>f[1]===2)}if(k==='end'){r.end=true;r.st='end';r.net?.close()}
+function got(r,m){r.seen=performance.now();const k=m[0];if(k==='w'){const n=m[1].reduce((a,b)=>a+b,0);if(r.n==null||n!==r.n||r.w&&(r.w[9]|0)!==(m[9]|0)||m[6]<r.w?.[6]-5)r.at=n?m[6]:0;r.n=n;r.w=m}
+ if(k==='pl')r.pl=m[1];if(k==='s'){r.s=m;r.boss=m[2].find(f=>f[1]===2||f[1]===8)}if(k==='end'){r.end=true;r.st='end';r.net?.close()}
  if(r===act)api.msg(m);if(k==='pl'||k==='end')draw()}
 async function connect(r){if(r.busy&&!r.g||r.gone)return;clearTimeout(r.try);r.busy=true;const code=r.code;r.end=false;r.st='wait';draw();const n=r.net=new Net;n.on={msg:(l,m)=>r.net===n&&got(r,m),leave(){},lost(){if(r.gone||r.end||r.net!==n||r.code!==code)return;r.st='lost';if(r===act)api.off();draw();r.try=setTimeout(()=>connect(r),2500)}};
  try{const m=await n.join(code,{},'watch');if(r.gone||r.net!==n){n.close();return}r.busy=false;r.fail=0;r.st='on';r.pl=m[3];r.n=null;got(r,m[4]);if(!act||act.st!=='on'||act===r)select(r)}
@@ -23,11 +24,11 @@ function remove(r){r.gone=true;clearTimeout(r.try);r.net?.close();rooms.splice(r
 const byG=g=>rooms.find(r=>r.g===g),cls={room(g,code){let r=byG(g);if(!r){r={g,label:`${g}모둠`};rooms.push(r);rooms.sort((a,b)=>(a.g||99)-(b.g||99))}else{const n=r.net;r.net=null;n?.close()}r.code=code;r.fail=0;connect(r)},expect(g){const r=byG(g);if(r){r.st='wait';draw()}},alive(g){const r=byG(g);return !!r&&r.st==='on'&&performance.now()-r.seen<4500},last:g=>byG(g)?.w||null,gone(g){const r=byG(g);if(r)remove(r)},clear(){for(const r of [...rooms])if(r.g)remove(r)},redraw:()=>draw()};
 function select(r){act=r;turnT=0;if(r.st==='on')api.on(r);else api.off();draw()}
 const tell=t=>$('tverr').textContent=t;
-const status=r=>{if(r.g&&r.st!=='on')return [r.w?'방장을 바꾸는 중입니다.':'모둠이 들어가는 중입니다.',r.w?'bad':''];if(r.st==='wait')return ['연결하는 중입니다. 최대 15초쯤 걸립니다.',''];if(r.st==='no')return [r.err,'bad'];if(r.st==='lost')return ['연결이 끊겨 다시 잇는 중입니다.','bad'];if(r.st==='end')return ['방장이 방을 닫았습니다.','bad'];const w=r.w,b=r.boss;if(!w)return ['',''];if(w[5]===2)return [`끝냈습니다. ${mmss(w[6])}`,'good'];if(b){const s=(b[10]|0)>>5&3;return [`대왕 젤리 ${s||1}단계, 체력 ${b[6]}%`,'hot']}if(w[5]===1)return ['관문이 열렸습니다.','hot'];const q=w[6]-(r.at||0);return q>=300?[`${q/60|0}분째 새 봉인석이 없습니다.`,'bad']:[`관문까지 ${Math.max(0,5-cnt(r))}개`,'']};
+const status=r=>{if(r.g&&r.st!=='on')return [r.w?'방장을 바꾸는 중입니다.':'모둠이 들어가는 중입니다.',r.w?'bad':''];if(r.st==='wait')return ['연결하는 중입니다. 최대 15초쯤 걸립니다.',''];if(r.st==='no')return [r.err,'bad'];if(r.st==='lost')return ['연결이 끊겨 다시 잇는 중입니다.','bad'];if(r.st==='end')return ['방장이 방을 닫았습니다.','bad'];const w=r.w,b=r.boss;if(!w)return ['',''];if(w[5]===2)return [`${zn(r).n}을 끝냈습니다. ${mmss(w[6])}`,'good'];if(b){const s=(b[10]|0)>>5&3;return [`대왕 젤리 ${s||1}단계, 체력 ${b[6]}%`,'hot']}if(w[5]===1)return ['관문이 열렸습니다.','hot'];const q=w[6]-(r.at||0);return q>=300?[`${q/60|0}분째 새 봉인석이 없습니다.`,'bad']:[`관문까지 ${Math.max(0,zn(r).need-cnt(r))}개`,'']};
 function draw(){const box=$('tvl');box.textContent='';$('tve').hidden=rooms.length>0;$('tvhold').hidden=!running();$('tvhold').textContent=held()?'이어서 하기':'모두 잠깐 멈추기';$('tvhold').setAttribute('aria-pressed',held());
  for(const r of rooms){const on=r===act,c=el('div','rm'+(on?' on':'')),b=el('button','rh');b.append(el('b','',r.label||r.code),el('span','',r.st==='on'&&r.w?mmss(r.w[6]):''));b.setAttribute('aria-pressed',on);b.onclick=()=>{select(r);b.blur()};c.append(b);
   const x=el('button','rx','빼기');x.setAttribute('aria-label',`${r.code} 방 빼기`);x.onclick=()=>remove(r);if(!r.g)c.append(x);
-  if(r.w&&(r.st==='on'||r.st==='lost')){const d=el('div','dots');r.w[1].forEach((v,i)=>{const q=el('i',v?'d':'');q.title=SEALS[i].n;d.append(q)});d.append(el('span','',`${cnt(r)} / ${SEALS.length}`));c.append(d)}
+  if(r.w&&(r.st==='on'||r.st==='lost')){const d=el('div','dots');r.w[1].forEach((v,i)=>{const q=el('i',v?'d':'');q.title=zn(r).seals[i];d.append(q)});d.append(el('span','',`${zn(r).n} ${cnt(r)} / ${zn(r).seals.length}`));c.append(d)}
   const [t,k]=status(r);if(t)c.append(el('p',k,t));if(!r.g&&['no','end'].includes(r.st)){const q=el('button','rt','다시 연결');q.onclick=()=>{r.fail=0;connect(r)};c.append(q)}
   if(r.st==='on'){const u=el('div','who');for(const [pid,n,e] of r.pl||[]){const s=r.s?.[1].find(q=>q[0]===pid),w=el(on?'div':'span','');const nm=el('b','',n);nm.style.color=EL[e]?.c;w.append(nm);if(on&&s)w.append(el('small','',s[5]&2?'쓰러짐':where(s[1],s[3])));u.append(w)}c.append(u)}
   box.append(c)}

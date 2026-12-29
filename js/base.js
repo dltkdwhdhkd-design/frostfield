@@ -23,11 +23,13 @@ export const ren=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'
 ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.02;
 export const ov=document.createElement('canvas');ov.id='ov';cv.after(ov);
 export const scene=new T.Scene(),cam=new T.PerspectiveCamera(58,1,.08,900);scene.add(cam);
+// 지역마다 따로 보이는 묶음
+export const ZG=[new T.Group,new T.Group];scene.add(...ZG);ZG[1].visible=false;
 export const FOG=new T.Color('#b3d0e0');scene.fog=new T.Fog(FOG,70,300);
 export const SUN=new V3(-.55,.52,-.5).normalize();
 export const sun=new T.DirectionalLight('#ffe2ae',3.6);sun.castShadow=true;
 Object.assign(sun.shadow.camera,{left:-28,right:28,top:28,bottom:-28,near:1,far:150});sun.shadow.bias=-.0006;sun.shadow.normalBias=.05;
-scene.add(sun,sun.target,new T.HemisphereLight('#bfe0ff','#7d8a4a',1.5));
+export const hemi=new T.HemisphereLight('#bfe0ff','#7d8a4a',1.5);scene.add(sun,sun.target,hemi);
 let comp=null,bloom;
 function mkComp(){comp=new EffectComposer(ren,new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:4}));comp.addPass(new RenderPass(scene,cam));bloom=new UnrealBloomPass(new T.Vector2(4,4),.32,.6,.92);comp.addPass(bloom);comp.addPass(new OutputPass())}
 

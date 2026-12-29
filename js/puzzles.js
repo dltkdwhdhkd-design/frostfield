@@ -1,6 +1,7 @@
 // 봉인석 퍼즐: 규칙(방장이 계산)과 장치 모양
 // 0 호수 섬  1 바람 언덕  2 멈춘 방앗간  3 마른 우물  4 빛 거울 유적  5 잠든 돌거인
-import {T,V3,PI,TAU,clamp,lerp,rr,hyp,scene} from './base.js';
+import {T,V3,PI,TAU,clamp,lerp,rr,hyp,ZG} from './base.js';
+const scene=ZG[0];
 import {gH,solid,SEALS,LAKE,FIRES,COIL,GAPS,LEAK,WELL,SUND,GIANT,FALL,NEST,TPS,toonM,toonP,kit,kitM,part,sph,line,U,WL} from './world.js';
 import {iceMat,flame,P as pt,mist,shards,cryG} from './fx.js';
 import {seals,grp} from './sites.js';
