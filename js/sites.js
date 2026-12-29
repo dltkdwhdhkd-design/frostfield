@@ -15,7 +15,7 @@ export const seals=SEALS.map((s,i)=>{const g=grp(s.x,s.z);g.rotation.y=Math.atan
 const mill=grp(MILL.x,MILL.z,1.1);mill.rotation.y=.12;const MM=MD.mill,PW={timber:'#8f6b45',rope:'#a9793f',wheelW:'#8c6741',wheelI:'#55525a'},tm=(c,t)=>toonM(c,{map:t},{},toonP);
 part(mill,MM.gable,tm('#e6dfda',TX.mill),0,0,0,L);part(mill,MM.walls,tm('#b3a49b',TX.wall),0,0,0,L);part(mill,MM.plinth,tm('#a99d95',TX.wall),0,0,0,L);part(mill,MM.thatch,tm('#e8ddc8',TX.thatch),0,0,0,L);part(mill,kit(MM,'',{timber:PW.timber,rope:PW.rope}),kitM,0,0,0,L);
 const wheel=new T.Group;wheel.position.set(-.3,1.2,-3.35);wheel.scale.set(1.1,1.1,1.1);mill.add(wheel);part(wheel,kit(MM,'',{wheelW:PW.wheelW,wheelI:PW.wheelI}),kitM,0,0,0,L);
-for(const o of [-1.7,0,1.7])solid(MILL.x+o,MILL.z-o*.12,2.5,6);for(const s of SEALS)solid(s.x,s.z,.75,4,2.3);solid(COIL.x,COIL.z,.6,2);
+for(const o of [-1.7,0,1.7])solid(MILL.x+o,MILL.z-o*.12,2.5,6);SEALS.forEach((s,i)=>solid(s.x,s.z,.75,4,i===5?1.1:2.3)); // 돌거인 앞 비석은 가슴을 쏘는 마법을 가리지 않게 낮춘다solid(COIL.x,COIL.z,.6,2);
 /* 봉인석을 가둔 철창: 방아가 돌면 내려간다 */
 const cage=grp(SEALS[2].x,SEALS[2].z);for(let i=0;i<14;i++){const a=i/14*TAU;part(cage,new T.CylinderGeometry(.07,.07,3.2,6),copper,Math.cos(a)*2,1.6,Math.sin(a)*2,null)}for(const y of [.3,3.1])part(cage,new T.TorusGeometry(2,.09,6,28).rotateX(PI/2),copper,0,y,0,null);
 /* 전선 */

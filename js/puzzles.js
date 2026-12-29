@@ -24,20 +24,20 @@ export const wallP=(W,p)=>{const fl=!(W.P.fall>0);return fl&&hyp(p.x-LIP.x,p.y-L
 export function touchP(W,el,x,z,r,send,y=gH(x,z)){TG.forEach((t,i)=>{if((!t.hi||Math.abs(y-t.y)<4)&&t.e.includes(el)&&(!t.on||t.on(W.P))&&hyp(t.x-x,t.z-z)<r+t.r)send(i,r>1.5?1:0)})}
 /* 규칙. 돌려주는 말은 모두에게 알림으로 간다 */
 
-export function ruleP(W,id,el,big){const P=W.P,t=TG[id],cool=W.cl??={};if(!t||!t.e.includes(el)||t.on&&!t.on(P))return 0;const c=id+'_'+el;W.at=t;if(cool[c]>W.T)return 0;cool[c]=W.T+(id===20?3:id>4&&id<13||id===0?.45:.12);
+export function ruleP(W,id,el,big){const P=W.P,t=TG[id],cool=W.cl??={};if(!t||!t.e.includes(el)||t.on&&!t.on(P))return 0;const c=id+'_'+el;W.at=t;if(cool[c]>W.T)return 0;cool[c]=W.T+(id===20?3:id>9&&id<13?.2:id>4&&id<10||id===0?.3:.12);
  if(id===0){P.shell=0;return 'shell'}
  if(id===1){if(el===1){if(!(P.leak>0))return 0;P.leak=0;return 'leak0'}const n=P.leak>0;P.leak=30;return n?1:'leak1'}
  if(id===2){const cap=P.plug>0?1:SP,o=P.well;P.well=Math.min(cap,o+(big?.16:.03));if(P.well>=1){P.up=1;return 'up'}return P.well===o||o<SP&&P.well===SP?'over':1}
  if(id===3){if(el===1){if(!(P.plug>0))return 0;P.plug=0;return 'plug0'}const n=P.plug>0;P.plug=35;return n?1:'plug1'}
  if(id===4){if(P.sun)return 0;const n=el===1?1:0;if(P.lamp===n)return 0;P.lamp=n;return n?'lamp':1}
  if(id<10){if(P.sun)return 0;const i=id-5;if(el===3){P.ang[i]=(P.ang[i]+1)%4;return 'turn'}const n=el===1?1:0;if(P.mir[i]===n)return 0;P.mir[i]=n;return n?'mir':'mir0'}
- if(id<13){const i=id-10;if(el===1){P.heat[i]=Math.min(3,Math.ceil(P.heat[i]-.01)+1);return 1}const h=Math.ceil(P.heat[i]-.01);if(h<=0)return 0;P.heat[i]=0;if(h<TH[i])return 'weak'+i;P.plate[i]=0;return P.plate.some(q=>q)?'crack'+i:'heart'}
+ if(id<13){const i=id-10;if(el===1){P.heat[i]=Math.min(3,Math.ceil(P.heat[i]-.01)+1);return P.heat[i]===TH[i]?'hotok':P.heat[i]<TH[i]?'hotno':1}const h=Math.ceil(P.heat[i]-.01);if(h<=0)return 0;P.heat[i]=0;if(h<TH[i])return 'weak'+i;P.plate[i]=0;return P.plate.some(q=>q)?'crack'+i:'heart'}
  if(id===13){P.wake=1;return 'wake'}
  if(id===14){P.fall=34;return 'fall'}
  if(id===15){P.iw=0;return 'iw'}
  if(id===20)return 'fallx';
  P.tp[id-16]=1;return 'tp'}
-export function tickP(W,dt){const P=W.P;let r=0;const dn=k=>{if(P[k]>0&&(P[k]=Math.max(0,P[k]-dt))===0)r=1};dn('leak');dn('plug');dn('fall');if(!P.up&&!(P.plug>0)&&P.well>SP){P.well=Math.max(SP,P.well-dt*.1);if(P.well===SP)r=1}P.heat=P.heat.map(h=>Math.max(0,h-dt/6));
+export function tickP(W,dt){const P=W.P;let r=0;const dn=k=>{if(P[k]>0&&(P[k]=Math.max(0,P[k]-dt))===0)r=1};dn('leak');dn('plug');dn('fall');if(!P.up&&!(P.plug>0)&&P.well>SP){P.well=Math.max(SP,P.well-dt*.1);if(P.well===SP)r=1}P.heat=P.heat.map(h=>Math.max(0,h-dt/8));
  if(!P.sun&&P.lamp&&trace(P).hit){P.sun=1;r='sun'}return r}
 /* 빛이 가는 길 */
 export function trace(P){let [a,b]=[0,0],d=[1,0];const pts=[[0,0]];for(let n=0;n<14;n++){let best=null,bd=99;MIR.forEach((m,i)=>{const u=(m.a-a)*d[0]+(m.b-b)*d[1],v=(m.a-a)*d[1]-(m.b-b)*d[0];if(Math.abs(v)<.01&&u>.01&&u<bd){bd=u;best=i}});
@@ -47,7 +47,7 @@ export function trace(P){let [a,b]=[0,0],d=[1,0];const pts=[[0,0]];for(let n=0;n
   const m=MIR[best],q=P.ang[best];a=m.a;b=m.b;pts.push([a,b]);const thin=q===0?d[0]!==0:q===2&&d[1]!==0;if(!thin&&!P.mir[best])return {pts,scat:best};if(q===1)d=[d[1],d[0]];else if(q===3)d=[-d[1],-d[0]];else if(q===0?d[0]!==0:d[1]!==0){/* 날을 스쳐 지나간다 */}else d=[-d[0],-d[1]]}
  return {pts}}
 
-export const SAY={tv:'교사용 화면이 이 방을 중계하고 있습니다.',shell:'얼음이 녹아 봉인석이 드러났다. 돌아갈 길은 남아 있을까?',wood2:'장작의 얼음이 녹았다. 이제는 흠뻑 젖어 있다.',wood1:'김을 내며 장작이 말랐다.',leak1:'웅덩이가 얼었다. 전기가 흐를 길이 막혔다.',leak0:'웅덩이의 얼음이 녹았다.',z3:'전기가 전선을 벗어나 물웅덩이로 새어 나간다.',over:'물이 옆 돌홈으로 쏟아져 나가 더 차오르지 않는다.',plug1:'돌홈이 얼음으로 막혔다.',plug0:'홈을 막은 얼음이 녹았다.',up:'봉인석이 물에 떠올랐다.',lamp:'등불에서 빛줄기가 뻗어 나온다.',mir:'서리가 녹아 거울이 맑아졌다.',mir0:'거울에 하얗게 서리가 꼈다.',turn:'받침의 코일에 전류가 흘러 거울이 돌아갔다.',sun:'빛이 봉인석에 닿자 돌벽이 내려간다.',weak:'김만 피어오른다. 이 조각은 덜 달궈졌다.',crack:'달궈진 돌이 갑자기 식어 쩍 갈라졌다.',heart:'갑옷이 모두 깨지고 멈춘 심장이 드러났다.',wake:'돌거인이 눈을 뜨고 봉인석을 내어 준다.',fall:'물길이 얼어 막히자 폭포가 멎었다. 안쪽에 동굴이 드러났다.',fallx:'떨어지는 물이 너무 빨라 얼 틈이 없다.',woodw:'장작이 젖었다. 말려야 다시 탄다.',iw:'얼음벽이 녹아내렸다.',tp:'전송석이 깨어났다. 가까이 가면 다른 전송석으로 갈 수 있다.',nestA:'젤리들이 둥지에서 쏟아져 나온다.',nestR:'둥지에서 새 젤리가 기어 나왔다.',nestZ:'둥지가 조용해졌다.',look:'전망대에 올랐다. 보물 상자와 벽화가 지도에 표시된다.'};
+export const SAY={tv:'교사용 화면이 이 방을 중계하고 있습니다.',shell:'얼음이 녹아 봉인석이 드러났다. 돌아갈 길은 남아 있을까?',wood2:'장작의 얼음이 녹았다. 이제는 흠뻑 젖어 있다.',wood1:'김을 내며 장작이 말랐다.',leak1:'웅덩이가 얼었다. 전기가 흐를 길이 막혔다.',leak0:'웅덩이의 얼음이 녹았다.',z3:'전기가 전선을 벗어나 물웅덩이로 새어 나간다.',over:'물이 옆 돌홈으로 쏟아져 나가 더 차오르지 않는다.',plug1:'돌홈이 얼음으로 막혔다.',plug0:'홈을 막은 얼음이 녹았다.',up:'봉인석이 물에 떠올랐다.',lamp:'등불에서 빛줄기가 뻗어 나온다.',mir:'서리가 녹아 거울이 맑아졌다.',mir0:'거울에 하얗게 서리가 꼈다.',turn:'받침의 코일에 전류가 흘러 거울이 돌아갔다.',sun:'빛이 봉인석에 닿자 돌벽이 내려간다.',hotok:'충분히 달궈졌다. 식기 전에 물이나 얼음을 쏘자.',hotno:'조금 달궈졌다. 이 조각은 두꺼워서 더 달궈야 한다.',weak:'김만 피어오른다. 이 조각은 덜 달궈졌다.',crack:'달궈진 돌이 갑자기 식어 쩍 갈라졌다.',heart:'갑옷이 모두 깨지고 멈춘 심장이 드러났다.',wake:'돌거인이 눈을 뜨고 봉인석을 내어 준다.',fall:'물길이 얼어 막히자 폭포가 멎었다. 안쪽에 동굴이 드러났다.',fallx:'떨어지는 물이 너무 빨라 얼 틈이 없다.',woodw:'장작이 젖었다. 말려야 다시 탄다.',iw:'얼음벽이 녹아내렸다.',tp:'전송석이 깨어났다. 가까이 가면 다른 전송석으로 갈 수 있다.',nestA:'젤리들이 둥지에서 쏟아져 나온다.',nestR:'둥지에서 새 젤리가 기어 나왔다.',nestZ:'둥지가 조용해졌다.',look:'전망대에 올랐다. 보물 상자와 벽화가 지도에 표시된다.'};
 /* 풀고 나면 나오는 까닭 */
 export const WHY=['물은 얼면 단단해지고, 얼음은 열을 받으면 다시 물이 된다. 모습만 바뀌었을 뿐 둘은 같은 물질이다.','젖은 나무는 물이 다 마른 다음에야 탄다. 데워진 공기는 둘레보다 가벼워져 위로 올라간다.','땅에 고인 물에는 이온이 녹아 있어 전류가 흐른다. 얼면 이온이 움직이기 어려워 전류가 거의 흐르지 않는다.','나무는 물보다 밀도가 작아서 물이 차오르면 함께 떠오른다.','매끈한 거울은 빛을 한쪽으로 반사하고, 서리 낀 거울은 사방으로 흩뜨린다.','뜨거운 돌을 갑자기 식히면 겉이 속보다 먼저 줄어들어 금이 간다.','흐르는 물도 나오는 길이 막히면 멎는다. 얼음은 열을 받으면 녹는다.','이온이 녹은 물에 젖으면 전류가 흐르기 쉬워 번개가 옆으로 번진다.'];
 /* 살펴보기, 실마리, 풀이 */
@@ -57,7 +57,7 @@ export const TIPS=[
  ['방아가 멈췄다. 전선은 두 군데가 끊겼고, 중간에 웅덩이로 뻗은 선이 있다.','구리 돌에 번개를 쏴 보고 전기가 어디로 가는지 보세요. 땅에 고인 물에는 전류가 흐르지만, 얼음에는 거의 흐르지 않습니다.','끊긴 두 곳은 물로 적시고, 옆 웅덩이는 얼리세요. 그다음 구리 돌에 번개를 쏘세요.'],
  ['깊은 우물 바닥에 봉인석이 나무 뗏목에 실려 있다.','나무는 물에 뜹니다. 그런데 물이 어느 높이에서 자꾸 새어 나갑니다.','우물에 물을 채우다가 옆 돌홈으로 물이 새면 홈을 얼려 막고 계속 채우세요.'],
  ['꺼진 등불과 서리 낀 거울 다섯 개가 있다. 거울 받침에는 구리 코일과 자석이 있다. 봉인석은 돌벽에 둘러싸여 있다.','등불을 켜면 빛이 곧게 나갑니다. 서리 낀 거울은 빛을 사방으로 흩뜨립니다. 코일에 전류가 흐르면 자석에게서 힘을 받습니다.','등불에 불을 붙이고, 거울의 서리를 불로 녹이고, 번개로 거울을 돌려 빛을 꺾으세요. 거울 세 개면 봉인석까지 닿습니다. 길을 막는 거울은 빛과 나란히 돌려 두면 됩니다.'],
- ['돌거인이 봉인석을 지키다 잠들었다. 거인이 깨어나야 봉인석도 깨어난다. 두께가 다른 돌갑옷 세 조각을 둘렀다.','뜨거운 돌을 갑자기 식히면 갈라집니다. 두꺼울수록 더 뜨거워야 합니다.','갑옷에 불을 쏴 빛이 밝아지면 바로 물이나 얼음을 쏘세요. 얇은 것 한 번, 중간 두 번, 가슴은 세 번입니다. 다 깨지면 번개로 깨우세요.'],
+ ['돌거인이 봉인석을 지키다 잠들었다. 거인이 깨어나야 봉인석도 깨어난다. 두께가 다른 돌갑옷 세 조각을 둘렀다.','뜨거운 돌을 갑자기 식히면 갈라집니다. 두꺼울수록 더 뜨거워야 합니다. 조각마다 박힌 구리 못의 수가 다릅니다.','갑옷에 불을 쏴 빛이 밝아지면 바로 물이나 얼음을 쏘세요. 왼쪽 어깨의 얇은 것은 한 번, 오른쪽 어깨는 두 번, 가슴은 세 번입니다. 충분히 달궈지면 알려 줍니다. 다 깨지면 번개로 깨우세요.'],
  ['절벽 꼭대기에서 폭포가 쏟아진다. 물줄기 뒤가 어둡다.','떨어지는 물은 빨라서 얼 틈이 없습니다. 물이 어디에서 나오는지 올려다보세요. 안쪽에도 막힌 것이 있습니다.','고개를 들어 폭포가 시작되는 절벽 끝에 얼음을 쏘세요. 물길이 얼어 막히면 폭포가 멎습니다. 녹기 전에 들어가 안쪽 얼음벽을 불로 녹이세요.'],
  ['젤리 둥지다. 봉인석이 말랑한 막에 싸여 있다. 다가가면 젤리들이 깨어날 것 같다.','하나씩 잡으면 둥지에서 또 나옵니다. 한꺼번에 잡아야 합니다. 젖은 젤리끼리는 전기가 번집니다.','젤리를 모은 뒤 물 웅덩이로 적시고 번개로 벼락을 치세요. 얼려서 세게 쳐도 됩니다.']];
 
