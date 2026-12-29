@@ -148,6 +148,8 @@ H를 누를 때마다 실마리, 풀이 순서로 힌트가 나옵니다.
 - 보물 상자에서는 모자나 머리 색이 나온다. 세기에는 영향이 없고, 쓰던 기기에 저장된다.
 - 둥근 돌문 두 곳은 지금은 열리지 않는다.
 
+검토를 맡길 때는 [REVIEW.md](REVIEW.md)를 줍니다. 의도한 규칙, 있었던 버그, 검토 항목, 보고 양식이 있습니다.
+
 ## 구조
 
 - `js/world.js` 지형, 풀, 물, 얼고 젖고 탄 자리 / `js/puzzles.js` 퍼즐 규칙과 장치, `js/sites.js` 봉인석과 관문, `js/extra.js` 폭포·둥지·전망대·전송석·상자·벽화, `js/map.js` 지도, `js/volcano.js` 화산 협곡(지형, 퍼즐, 모양), `js/storm.js` 번개 고원, `js/icesea.js` 얼음 바다, `js/zkit.js` 뒤쪽 지역이 함께 쓰는 도구, `js/zones.js` 지역 이름, `js/settings.js` 설정 / `js/actors.js` 마법사와 젤리 / `js/models.js` 모델 불러오기
