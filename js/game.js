@@ -214,7 +214,7 @@ function moveMe(dt){let ix=(keys.right?1:0)-(keys.left?1:0)+joy.x,iz=(keys.back?
 
 function tick(dt){time+=dt;K.U.t.value=time;for(let i=later.length-1;i>=0;i--){const q=later[i];if((q.t-=dt)<=0){later.splice(i,1);q.f()}}
  for(let i=0;i<3;i++)cd[i]=Math.max(0,cd[i]-dt);
- if(play){me.mp=Math.min(100,me.mp+10*dt);if(me.down){if(pals.size&&me.down>1)hint(`친구가 곁에 오면 일어납니다. ${Math.ceil(me.down)}초 뒤에는 야영지에서 다시 시작합니다.`,.4);if((me.down-=dt)<=0){resetMe();msg('야영지에서 다시 시작','',2)}}else me.hp=Math.min(100,me.hp+dt);if(hold[0])use(0);if(hold[1])use(1);if(free&&!touch){if(Math.abs(mx)>.72)yaw-=Math.sign(mx)*(Math.abs(mx)-.72)*7*dt;if(Math.abs(my)>.8)pit=clamp(pit-Math.sign(my)*(Math.abs(my)-.8)*4*dt,-1.15,.75)}}
+ if(play){me.mp=Math.min(100,me.mp+10*dt);if(me.down){if(!TV&&pals.size&&me.down>1)hint(`친구가 곁에 오면 일어납니다. ${Math.ceil(me.down)}초 뒤에는 야영지에서 다시 시작합니다.`,.4);if((me.down-=dt)<=0){resetMe();msg('야영지에서 다시 시작','',2)}}else me.hp=Math.min(100,me.hp+dt);if(hold[0])use(0);if(hold[1])use(1);if(free&&!touch){if(Math.abs(mx)>.72)yaw-=Math.sign(mx)*(Math.abs(mx)-.72)*7*dt;if(Math.abs(my)>.8)pit=clamp(pit-Math.sign(my)*(Math.abs(my)-.8)*4*dt,-1.15,.75)}}
  if(TV)tvTick(dt);else moveMe(dt);hero.g.position.set(me.x,me.y,me.z);hero.g.rotation.y=me.yaw;hero.g.visible=vb<.75&&!TV;hero.anim(dt,time,{v:me.v,on:me.on,cs:me.cs/me.ct,down:me.down});
  if(host&&play)hostTick(dt);
  for(const p of pals.values()){const k=1-Math.exp(-dt*13),ox=p.x,oz=p.z;p.x=lerp(p.x,p.tx,k);p.y=lerp(p.y,p.ty,k);p.z=lerp(p.z,p.tz,k);p.yaw=turn(p.yaw,p.tyaw,k);p.v=lerp(p.v,hyp(p.x-ox,p.z-oz)/Math.max(dt,.001),.2);p.cs=Math.max(0,p.cs-dt);p.hero.g.position.set(p.x,p.y,p.z);p.hero.g.rotation.y=p.yaw;p.hero.anim(dt,time,{v:p.v<.25?0:p.v,on:!!(p.fl&1),cs:p.cs/.34,down:p.down})}
