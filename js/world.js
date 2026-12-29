@@ -75,7 +75,7 @@ const id=g.index.array;for(let j=0;j<N-1;j++)for(let i=0;i<N-1;i++){const k=(j*(
 const land=new T.Mesh(landG(hg),patch(new T.MeshLambertMaterial(),s=>{
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=position;');
   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>\nvarying vec3 vW;uniform sampler2D cT,nT,sT,tG,tD,tR;uniform float zk,t;uniform vec2 well;\n${GST}`)
-  .replace('#include <emissivemap_fragment>',`if(zk>.5){float lk=1.-smoothstep(.0,.05,abs(texture2D(nT,vW.xz*.09).g-.5));totalEmissiveRadiance+=vec3(1.6,.32,.03)*lk*smoothstep(1.5,.05,vW.y)*(.75+.25*sin(t*1.7+vW.x*.4));}
+  .replace('#include <emissivemap_fragment>',`if(zk>.5&&zk<1.5){float lk=1.-smoothstep(.0,.05,abs(texture2D(nT,vW.xz*.09).g-.5));totalEmissiveRadiance+=vec3(1.6,.32,.03)*lk*smoothstep(1.5,.05,vW.y)*(.75+.25*sin(t*1.7+vW.x*.4));}
    {float bz=gbn(vW.xz),cz=gst(vW.xz).z;if(cz>.01){float e1=texture2D(nT,vW.xz*.55).g,e2=texture2D(nT,vW.xz*1.7+.3).r;float eb=smoothstep(.60-.22*bz,.74-.20*bz,e1*.65+e2*.35)*cz*max(bz,.35*smoothstep(.45,.95,cz));totalEmissiveRadiance+=mix(vec3(1.0,.07,.0),vec3(2.2,.75,.08),smoothstep(.5,.75,e2)*bz)*eb*(.75+.25*sin(t*5.+e1*30.));}}`)
   .replace('#include <color_fragment>',`vec2 w=vW.xz;vec4 q=texture2D(cT,w/${W}.+.5);vec3 fn=abs(normalize(cross(dFdx(vW),dFdy(vW))));float st=smoothstep(.75,.45,fn.y);
    float n=mix(texture2D(nT,w*.35).g,texture2D(nT,vec2(w.x+w.y,vW.y*1.6)*.12).g,st),n2=texture2D(nT,w*.9).b;float far=smoothstep(14.,40.,distance(w,cameraPosition.xz));
@@ -108,17 +108,21 @@ export const grassC=PS*.33;
 /* 하늘, 먼 산 */
 const sky=new T.Mesh(new T.SphereGeometry(700,32,20),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:U,vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
 fragmentShader:`varying vec3 d;uniform sampler2D nT;uniform float t,zk;uniform vec3 sun,fogC;void main(){vec3 n=normalize(d);float y=max(n.y,0.);vec3 c=mix(vec3(.66,.83,.90),vec3(.16,.50,.86),smoothstep(0.,.30,y));c=mix(c,vec3(.03,.22,.62),smoothstep(.2,.9,y));if(zk>.5){c=mix(vec3(1.05,.42,.18),vec3(.34,.14,.15),smoothstep(0.,.32,y));c=mix(c,vec3(.10,.06,.09),smoothstep(.25,.9,y));}
- float s=max(dot(n,sun),0.);c+=vec3(1.,.72,.36)*(pow(s,8.)*.35+pow(s,600.)*8.);vec2 p=n.xz/(n.y+.16);float k=texture2D(nT,p*.07+t*.0012).r*.62+texture2D(nT,p*.21+t*.002).r*.28+texture2D(nT,p*.6).g*.1;
- float a=smoothstep(.53,.68,k)*smoothstep(.02,.2,n.y);float l=smoothstep(.6,.85,k);c=mix(c,zk>.5?mix(vec3(.62,.26,.17),vec3(.12,.08,.10),l*.8+.1):mix(vec3(1.06,1.02,.95),vec3(.62,.72,.84),l*.7),a*.9);c=mix(fogC,c,smoothstep(-.01,.09,n.y));gl_FragColor=vec4(c,1.);${TM}\n}`}));root.add(sky);const mts=[];
+ if(zk>1.5){c=mix(vec3(.24,.30,.52),vec3(.09,.10,.24),smoothstep(0.,.34,y));c=mix(c,vec3(.03,.03,.09),smoothstep(.25,.9,y));}
+ if(zk>2.5){c=mix(vec3(.62,.60,.78),vec3(.10,.20,.42),smoothstep(0.,.30,y));c=mix(c,vec3(.015,.035,.14),smoothstep(.2,.8,y));vec2 st=n.xz/(n.y+.05)*26.;float sd=fract(sin(dot(floor(st),vec2(12.9898,78.233)))*43758.5453);c+=vec3(.9,.95,1.1)*step(.985,sd)*smoothstep(.5,.0,length(fract(st)-.5))*smoothstep(.18,.5,y);
+  for(int i=0;i<3;i++){float I=float(i);vec2 A=n.xz/(n.y+.30);float w=A.y*.9+A.x*.25-I*.42+.55+.30*(texture2D(nT,vec2(A.x*.10+I*.37,t*.004+I*.2)).r-.5)*3.;float cu=exp(-abs(w)*mix(5.,16.,step(0.,w)));float ray=.45+.9*texture2D(nT,vec2(A.x*.55+t*.006*(1.+I),I*.31+t*.003)).g;c+=mix(vec3(.10,1.05,.55),vec3(.55,.20,1.05),smoothstep(0.,.32,w+.10+I*.05))*cu*ray*ray*.62*smoothstep(.06,.26,y);}}
+ float s=max(dot(n,sun),0.);c+=(zk>2.5?vec3(.75,.60,.62)*(pow(s,10.)*.30+pow(s,900.)*3.):zk>1.5?vec3(.45,.50,.80)*pow(s,6.)*.22:vec3(1.,.72,.36)*(pow(s,8.)*.35+pow(s,600.)*8.));vec2 p=n.xz/(n.y+.16);float k=texture2D(nT,p*.07+t*.0012).r*.62+texture2D(nT,p*.21+t*.002).r*.28+texture2D(nT,p*.6).g*.1;
+ float a=smoothstep(.53,.68,k)*smoothstep(.02,.2,n.y);float l=smoothstep(.6,.85,k);if(zk>1.5&&zk<2.5)a=smoothstep(.34,.60,k)*smoothstep(.0,.10,n.y);if(zk>2.5)a*=.30;c=mix(c,zk>2.5?vec3(.52,.55,.74):zk>1.5?mix(vec3(.15,.17,.30),vec3(.025,.027,.07),smoothstep(.40,.70,k)):zk>.5?mix(vec3(.62,.26,.17),vec3(.12,.08,.10),l*.8+.1):mix(vec3(1.06,1.02,.95),vec3(.62,.72,.84),l*.7),a*.9);c=mix(fogC,c,smoothstep(-.01,.09,n.y));gl_FragColor=vec4(c,1.);${TM}\n}`}));root.add(sky);const mts=[];
 for(const [r,h,c,s] of [[520,105,'#93b4dc',1],[400,62,'#7fa3c4',5]]){const n=160,p=[],id=[];for(let i=0;i<=n;i++){const a=i/n*TAU,q=(i%n)/n*24,y=h*(.25+1.5*Math.pow(fbm(q+s*9,s),1.5));p.push(Math.cos(a)*r,-20,Math.sin(a)*r,Math.cos(a)*r,y,Math.sin(a)*r);if(i<n){const k=i*2;id.push(k,k+1,k+2,k+1,k+3,k+2)}}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(id);const m=new T.Mesh(g,new T.MeshBasicMaterial({color:c,side:T.DoubleSide,fog:false}));mts.push(m);root.add(m)}
 
 /* 물: 수면 하나, 언 곳은 얼음이 된다 */
-{const g=new T.PlaneGeometry(250,150);g.rotateX(-PI/2);const m=new T.Mesh(g,new T.ShaderMaterial({transparent:true,uniforms:U,vertexShader:'varying vec3 v;void main(){v=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(v,1.);}',
-fragmentShader:`varying vec3 v;uniform sampler2D nT,sT,hT;uniform float t;uniform vec3 sun,fogC;uniform vec2 fogR;\n${GST}void main(){vec2 w=v.xz;float dep=v.y-texture2D(hT,${HUV}).r;if(dep<-.12)discard;vec3 V=normalize(cameraPosition-v);
+export function sea(par,w,h,x,z){const g=new T.PlaneGeometry(w,h);g.rotateX(-PI/2);const m=new T.Mesh(g,new T.ShaderMaterial({transparent:true,uniforms:U,vertexShader:'varying vec3 v;void main(){v=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(v,1.);}',
+fragmentShader:`varying vec3 v;uniform sampler2D nT,sT,hT;uniform float t,zk;uniform vec3 sun,fogC;uniform vec2 fogR;\n${GST}void main(){vec2 w=v.xz;float dep=v.y-texture2D(hT,${HUV}).r;if(dep<-.12)discard;vec3 V=normalize(cameraPosition-v);
  vec2 a=texture2D(nT,w*.09+t*.02).rg-.5,b=texture2D(nT,w*.17-t*.025).rg-.5;vec3 n=normalize(vec3((a.x+b.y)*.45,1.,(a.y+b.x)*.45));float f=pow(1.-max(dot(n,V),0.),4.);dep=clamp(dep*.55,0.,1.);
- vec3 c=mix(vec3(.14,.62,.62),vec3(.01,.27,.42),dep);c=mix(c,vec3(.45,.66,.80),f*.9+.08);c+=vec3(1.,.85,.6)*pow(max(dot(reflect(-sun,n),V),0.),180.)*3.;float al=mix(.5,.95,smoothstep(0.,.7,dep));c+=(1.-smoothstep(.02,.1,dep+a.x*.08))*.35;
+ vec3 c=zk>2.5?mix(vec3(.10,.42,.56),vec3(.008,.09,.21),dep):mix(vec3(.14,.62,.62),vec3(.01,.27,.42),dep);c=mix(c,vec3(.45,.66,.80),f*.9+.08);c+=vec3(1.,.85,.6)*pow(max(dot(reflect(-sun,n),V),0.),180.)*3.;float al=mix(.5,.95,smoothstep(0.,.7,dep));c+=(1.-smoothstep(.02,.1,dep+a.x*.08))*.35;
  float ic=gst(w).x,cr=abs(texture2D(nT,w*.13).g-.5),cr2=abs(texture2D(nT,w*.31+.3).g-.5);vec3 ice=mix(vec3(.30,.62,.80),vec3(.72,.90,.98),texture2D(nT,w*.06).r);ice+=((1.-smoothstep(0.,.02,cr))+(1.-smoothstep(0.,.014,cr2))*.6)*.5;ice=mix(ice,vec3(.8,.88,.92),pow(1.-V.y,3.)*.5);
- c=mix(c,ice,ic);c=mix(c,fogC,smoothstep(fogR.x,fogR.y,distance(cameraPosition,v)));gl_FragColor=vec4(c,mix(al,.97,ic));${TM}\n}`}));m.position.set(-10,WL,-62);m.renderOrder=1;scene.add(m)}
+ c=mix(c,ice,ic);c=mix(c,fogC,smoothstep(fogR.x,fogR.y,distance(cameraPosition,v)));gl_FragColor=vec4(c,mix(al,.97,ic));${TM}\n}`}));m.position.set(x,WL,z);m.renderOrder=1;par.add(m)}
+sea(scene,250,150,-10,-62);
 
 /* 툰 재질 */
 const grad=tex(new Uint8Array([105,170,235,255]),4,1,T.RedFormat,T.UnsignedByteType,{magFilter:T.NearestFilter,minFilter:T.NearestFilter,unpackAlignment:1});
@@ -187,9 +191,9 @@ for(const f of [...FIRES,{x:CAMP.x+3.2,z:CAMP.z-3}])for(let i=0;i<9;i++){const a
 /* 걸을 수 있는 높이 */
 export let zi=0;const crust=(x,z)=>at(FROST,x,z)>.36||zi===1&&at(WET,x,z)>.36; // 용암은 물이나 얼음에 식으면 굳는다
 export const lava=(x,z)=>zi===1&&gH(x,z)<WL-.12&&!crust(x,z);
-export const floorAt=(x,z)=>{const h=gH(x,z);if(h<WL)return crust(x,z)?WL+.03:Math.max(h,WL-1.25);return h};
-export const water=(x,z)=>zi===0&&gH(x,z)<WL-.08&&at(FROST,x,z)<=.36;
-export const deep=(x,z)=>zi===0&&gH(x,z)<WL-1&&at(FROST,x,z)<=.36;
+export const floorAt=(x,z)=>{const h=gH(x,z);if(h<WL&&zi!==2)return crust(x,z)?WL+.03:Math.max(h,WL-1.25);return h};
+export const water=(x,z)=>(zi===0||zi===3)&&gH(x,z)<WL-.08&&at(FROST,x,z)<=.36;
+export const deep=(x,z)=>(zi===0||zi===3)&&gH(x,z)<WL-1&&at(FROST,x,z)<=.36;
 export function bump(o,r){for(const s of near(o.x,o.z)){if((o.y??0)>s.h)continue;const dx=o.x-s.x,dz=o.z-s.z,m=s.r+r,d=hyp(dx,dz);if(d<m&&d>1e-4){o.x=s.x+dx/d*m;o.z=s.z+dz/d*m}}const d=hyp(o.x,o.z);if(d>EDGE){o.x*=EDGE/d;o.z*=EDGE/d}}
 
 /* ───── 지역 갈아 끼우기 ───── */

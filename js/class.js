@@ -22,7 +22,7 @@ function msg(l,m){const [k,a]=m;if(k==='hello'){const id=String(a?.sid||l.id).sl
  if(k==='le'&&a>=0&&a<4){s.e=freeEl(s,a|0);push()}
  if(k==='ready'){const g=G[s.g];if(g.code!==a||g.host!==s)return;g.ready=true;clearTimeout(g.tm);W.room(s.g,a);for(const q of live(s.g)){q.bad=0;place(q)}}
  if(k==='lost'){const g=G[s.g];s.cur=null;if(!on||!g.code)return;if(a!==g.code)return place(s);if(W.alive(s.g)&&g.host?.on){s.bad=(s.bad||0)+1;if(s.bad<4)return setTimeout(()=>place(s,true),600)}if(g.ready)choose(s.g)}}
-function leave(l){const s=S.get(l.pid);if(!s||s.link!==l)return;s.on=false;s.cur=null;push();if(on)setTimeout(()=>check(s.g),1500);else setTimeout(()=>{if(!s.on&&!on){S.delete(s.id);push()}},15000)}
+function leave(l){const s=S.get(l.pid);if(!s||s.link!==l)return;s.on=false;s.cur=null;push();if(on)setTimeout(()=>check(s.g),1500);else setTimeout(()=>{if(!s.on&&!on){S.delete(s.id);push()}},on===false&&s.g?90000:20000)}
 /* 방장이 정말 나갔는지 보고, 나갔으면 바꾼다 */
 function check(g){const q=G[g];if(!on||!g||!q.code||!live(g).length)return;if(q.host?.on&&q.host.g===g)return;if(q.ready&&W.alive(g)&&q.host?.g===g)return setTimeout(()=>check(g),3000);choose(g)}
 function choose(g,not=null){const q=G[g],L=live(g);if(!on||!L.length){q.code=q.host=null;q.ready=false;return}const old=q.host;const h=L.find(s=>s!==old&&s!==not)||L.find(s=>s!==not)||L[0];q.host=h;q.k++;q.code=`${code}-${g}-${q.k}`;q.ready=false;h.cur=q.code;h.bad=0;W.expect(g);tell(h,['go',{g,code:q.code,host:1,w:q.fresh?null:prog(g),z:Z0,help:h.h?1:0}]);q.fresh=false;clearTimeout(q.tm);q.tm=setTimeout(()=>{if(on&&!q.ready)choose(g,h)},14000);draw()}

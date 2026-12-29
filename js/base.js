@@ -24,7 +24,7 @@ ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.toneMapping
 export const ov=document.createElement('canvas');ov.id='ov';cv.after(ov);
 export const scene=new T.Scene(),cam=new T.PerspectiveCamera(58,1,.08,900);scene.add(cam);
 // 지역마다 따로 보이는 묶음
-export const ZG=[new T.Group,new T.Group];scene.add(...ZG);ZG[1].visible=false;
+export const ZG=[0,1,2,3].map(()=>new T.Group);scene.add(...ZG);ZG.forEach((g,i)=>g.visible=!i);
 export const FOG=new T.Color('#b3d0e0');scene.fog=new T.Fog(FOG,70,300);
 export const SUN=new V3(-.55,.52,-.5).normalize();
 export const sun=new T.DirectionalLight('#ffe2ae',3.6);sun.castShadow=true;

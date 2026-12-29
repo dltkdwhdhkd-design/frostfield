@@ -7,7 +7,7 @@ for(const n of ['map','mural'])new Image().src=`assets/tex/${n}.webp`;
 const E=EDGE+6,N=420,pc=(x,z)=>[(x+E)/(2*E)*100,(z+E)/(2*E)*100];
 let drawn=-1;function paper(Z){drawn=Z.i;const paths=Z.paths,vol=Z.i===1;const c=$('mc');c.width=c.height=N;const g=c.getContext('2d'),im=g.createImageData(N,N),d=im.data,s=2*E/N;
  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=i*s-E,z=j*s-E,h=gH(x,z),a=gH(x+s,z)-h,b=gH(x,z+s)-h,r=hyp(x,z),k=(j*N+i)*4,sl=hyp(a,b)/s;let q;
-  if(h<WL)q=vol?[206,84,30,230]:[92,140,150,Math.min(210,120+(WL-h)*60)];else{const sh=clamp(.5+(a+b)/s*.55),st=clamp((sl-.55)*1.6);q=[lerp3(150,96,st),lerp3(138,70,st)-(vol?34:0),lerp3(78,48,st),40+110*st+60*Math.abs(sh-.5)*(sh>.5?1:.2)];if(Math.abs(h%3)<.10+sl*.10&&sl>.1&&sl<.8)q[3]+=34}
+  if(h<WL)q=Z.i===2?[44,36,58,235]:vol?[206,84,30,230]:[92,140,150,Math.min(210,120+(WL-h)*60)];else{const sh=clamp(.5+(a+b)/s*.55),st=clamp((sl-.55)*1.6);q=[lerp3(150,96,st),lerp3(138,70,st)-(vol?34:0),lerp3(Z.i===3?118:78,Z.i===3?92:48,st),40+110*st+60*Math.abs(sh-.5)*(sh>.5?1:.2)];if(Math.abs(h%3)<.10+sl*.10&&sl>.1&&sl<.8)q[3]+=34}
   q[3]*=clamp((EDGE+3-r)/8);d[k]=q[0];d[k+1]=q[1];d[k+2]=q[2];d[k+3]=q[3]}
  g.putImageData(im,0,0);g.lineJoin=g.lineCap='round';g.setLineDash([5,5]);g.strokeStyle='#8a5a2acc';g.lineWidth=2.4;for(const p of [Array.from({length:44},(_,i)=>{const z=112-i*5;return [roadX(z),z]}),...paths]){g.beginPath();p.forEach(([x,z],i)=>g[i?'lineTo':'moveTo']((x+E)/s,(z+E)/s));g.stroke()}}
 const lerp3=(a,b,t)=>a+(b-a)*t;
