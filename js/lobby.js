@@ -1,6 +1,6 @@
 // 학생 쪽 수업 방: 선생님이 연 방에 들어가 모둠을 고르고 시작을 기다린다.
 // 놀이가 시작된 뒤에도 선생님과 연결을 이어 두어, 방장이 나가면 새 방장을 안내받는다.
-import {$,EL} from './base.js';
+import {$,EL,power,touch} from './base.js';
 import {Net} from './net.js';
 import {ZN} from './zones.js';
 import {josa} from './settings.js';
@@ -22,7 +22,8 @@ export const forget=()=>mem.set('ff-class',null); // 들어가지 못하면 다�
 let lob=null,api=null,my=null,code='',L=null,me=-1,cur=null,host=0,gone=false;
 const wait=t=>new Promise(r=>setTimeout(r,t)),stat=t=>$('lbs').textContent=t;
 const mine=()=>L?.m.find(q=>q[0]===me),hook=n=>n.on={msg:(l,m)=>got(m),join(){},leave(){},lost:again,note(){}};
-export function enter(a,net,c,hello,m){api=a;lob=net;code=c;my=hello;gone=false;keep({c,n:hello.n,e:hello.e});hook(net);$('title').style.display='none';$('lobby').hidden=false;apply(m[1]);lob.tell(['in'])}
+export function enter(a,net,c,hello,m){api=a;lob=net;code=c;my=hello;gone=false;keep({c,n:hello.n,e:hello.e});hook(net);$('title').style.display='none';$('lobby').hidden=false;apply(m[1]);lob.tell(['pf',power()-(touch?250:0)]);lob.tell(['in'])}
+setInterval(()=>{if(lob&&!gone&&!document.hidden)lob.tell(['pf',power()-(touch?250:0)])},9000); // 방장은 빠른 기기가 맡는다
 export const inClass=()=>!!lob||!!L&&!gone;
 async function again(){if(gone)return;stat('선생님 화면과 연결이 끊겨 다시 잇는 중입니다.');while(!gone){await wait(2500);const n=new Net;hook(n);try{const m=await n.join(code,{...my,g:mine()?.[3]||0,h:mine()?.[5]||0,cur,host});if(m[0]!=='class'){n.close();continue}lob=n;apply(m[1]);n.tell(['in']);return}catch{}}}
 function got(m){const k=m[0];if(k==='lb')apply(m[1]);if(k==='go')go(m[1]);if(k==='no'){stat(m[1]);api.say(m[1])}if(k==='home'){gone=true;lob.close();location.reload()}if(k==='kick'){gone=true;keep(null);mem.set('ff-sid',null);lob.close();location.href=location.pathname}}
