@@ -83,11 +83,10 @@ function hostHit(pid,id,t,d,chill,up,kx,kz,chain){const f=foes.get(id);if(!f||f.
  if(f.type===8){const k=kingHit(f,t,d,chill);if(k===null)return;mul=k;chill=0}
  if(f.type===4&&f.arm){mul=.12;if(t===1){if(!(f.hot>0))fx=6;f.hot=6}else if(f.hot>0&&(t===0||t===2)){f.arm=0;f.hot=0;fx=7;mul=1.4;d+=12;chill=0}else if(t===0)chill*=.3}
  if(f.type===2&&f.stage===1){mul=.12;if(t===0&&!(f.wet>0))chill*=.12}
- if(f.type===2&&f.stage===3){if(f.stun>0)mul=1.6;else{mul=.15;if(t===2||t===0){f.heat-=t===2?(d<5.5?.06:.30):chill>=1?.26:.09;if(f.heat<=0){f.heat=0;f.stun=7;bp(4)}}chill=0}}
+ if(f.type===2&&f.stage===3){if(f.stun>0)mul=1.6;else{mul=.15;if(t===2||t===0){f.heat-=t===2?(d<5.5?.11:.30):chill>=1?.26:.09;if(f.heat<=0){f.heat=0;f.stun=7;bp(4)}}chill=0}}
  const cold=fx;fx=0; // 1 산산조각 2 얼음 3 녹음 4 김 5 감전
  const wet=f.wet>0;if(f.ice>0&&(t===3||t===0&&chill<1)){fx=1;d=d*3+18;f.ice=0;f.chill=0;if(f.type===2&&f.stage===1){mul=0;f.arm--;f.hp=f.max*(f.arm?.86:.72);f.wet=0;after(.05,()=>bp(f.arm?1:2));if(!f.arm)after(.5,()=>split(f))}}
- else if(t===0){f.burn=0;f.chill+=chill*(wet?2:1)*(f.big?.62:1);if(!f.ice&&f.chill>=1){f.ice=f.big?5:4.2;f.chill=0;fx=2}}
- else if(t===1&&f.type===2&&f.stage===1){if(f.ice>0)f.ice=Math.max(.6,f.ice-.5);else f.wet=Math.max(0,f.wet-1)}
+ else if(t===0){f.burn=0;f.chill+=f.big?chill*(wet?1.55:.42):chill*(wet?2:1);if(!f.ice&&f.chill>=1){f.ice=f.big?5:4.2;f.chill=0;fx=2}}
  else if(t===1){if(f.ice>0){f.ice=0;f.wet=6;d*=1.6;fx=3}else if(wet){f.wet=f.type===1?1:0;d*=.8;fx=4}else if(!f.arm&&!f.big&&f.type!==6)f.burn=4}
  else if(t===2){f.burn=0;f.wet=f.big?14:8}
  else if(t===3&&(wet||f.type===7&&f.arm)){d*=2;fx=5;if(!chain)for(const g of [...foes.values()])if(g!==f&&g.wet>0&&hyp(g.x-f.x,g.z-f.z)<9)after(.07,()=>hostHit(pid,g.id,3,d*.4,0,0,0,0,id))}
@@ -101,7 +100,7 @@ function bossTick(f,dt){if(f.type===8)return kingTick(f,dt);if(f.stage===2){cons
 /* 용암 대왕 젤리: 1 녹은 몸(식히면 굳는다) → 2 철 갑옷(젖으면 녹슨다) → 3 기름 불길(산소를 막으면 꺼진다) */
 const KF=[1,.68,.36,0];
 function kingHit(f,t,d,chill){if(f.stun>0)return f.stage===1&&(t===3||t===0)?1.9:1.3;
- if(f.stage===1){if(t===1){f.heat=Math.min(1,f.heat+.1);return .02}if(t===2||t===0){f.heat-=t===2?(d<5.5?.04:.18):chill>=1?.17:.06;if(f.heat<=0){f.heat=0;f.stun=8;bp(11)}}return .04}
+ if(f.stage===1){if(t===1){f.heat=Math.min(1,f.heat+.1);return .02}if(t===2||t===0){f.heat-=t===2?(d<5.5?.09:.18):chill>=1?.17:.06;if(f.heat<=0){f.heat=0;f.stun=8;bp(11)}}return .04}
  if(f.stage===2){if(t===1)f.wet=0;return .05}
  if(t===2||t===0){if(!(f.flare>W.T)){f.flare=W.T+1.1;bp(16)}return .02}return .07}
 function kingFloor(f){const lo=f.max*KF[f.stage];if(f.stage<3&&f.hp<=lo){f.hp=lo;f.stage++;f.stun=0;f.wet=0;f.heat=0;f.rust=0;f.arm=f.stage===2?2:0;bp(f.stage===2?12:14)}}
@@ -128,7 +127,7 @@ function hostTick(dt){W.T+=W.phase<2?dt:0;const ps=team().filter(p=>!p.down);if(
  for(const f of foes.values()){if(f.gone)continue;f.hot=Math.max(0,f.hot-dt);let t=null,d=1e9;for(const p of ps){const q=hyp(p.x-f.x,p.z-f.z);if(q<d){d=q;t=p}}const slow=1-clamp(f.chill)*.6;
   if(f.burn>0){f.burn-=dt;f.hp-=5*dt*(f.big?2:1);f.pct=f.hp/f.max;if(f.hp<=0){f.hp=.1;hostHit(-1,f.id,1,1,0,0,0,0);continue}}
   f.wet=f.type===1?9:Math.max(0,f.wet-dt);if(f.type===7&&f.arm&&f.wet>0&&(f.rust+=dt/3.6)>=1){f.arm=0;const m=['x',f.id,9,0,0,-1,0];toAll(m);onMsg(null,m)}
-  if(f.ice>0){f.ice-=dt;f.vx=f.vz=0}else{f.chill=Math.max(0,f.chill-dt*.1);const see=t&&d<(f.big||f.mini?42:f.nest?18:14)&&!(f.stun>0);if(f.type===3){if(f.hid){if(t&&d<5.6){f.hid=0;f.st=0}else continue}else if(see)f.idle=0;else if((f.idle+=dt)>7&&!f.air){f.hid=1;f.idle=0;f.vx=f.vz=0}}f.st-=dt*slow*(f.stun>0?0:1);
+  if(f.ice>0){f.ice-=dt;f.vx=f.vz=0}else{f.chill=Math.max(0,f.chill-dt*(f.big&&f.wet>0?0:.1));const see=t&&d<(f.big||f.mini?42:f.nest?18:14)&&!(f.stun>0);if(f.type===3){if(f.hid){if(t&&d<5.6){f.hid=0;f.st=0}else continue}else if(see)f.idle=0;else if((f.idle+=dt)>7&&!f.air){f.hid=1;f.idle=0;f.vx=f.vz=0}}f.st-=dt*slow*(f.stun>0?0:1);
    if(f.st<=0&&!f.air){let a;const qz=!f.big&&!f.nest&&!f.mini&&quiet(f.x,f.z);if(qz)a=Math.atan2(f.hz-f.z,f.hx-f.x);else if(see)a=Math.atan2(t.z-f.z,t.x-f.x)+rr(-.15,.15);else{a=rr(0,TAU);if(hyp(f.x-f.hx,f.z-f.hz)>7)a=Math.atan2(f.hz-f.z,f.hx-f.x)}const p=see?(f.big?clamp(d*.85,2,8.5):rr(3.6,5)):rr(1.4,2.4);const nx=f.x+Math.cos(a)*p*.6,nz=f.z+Math.sin(a)*p*.6,ok=f.big||(gH(nx,nz)>.05||at(FROST,nx,nz)>.36)&&gH(nx,nz)-f.y<1.8&&(f.nest||f.mini||qz||!quiet(nx,nz));if(ok){f.vx=Math.cos(a)*p*slow;f.vz=Math.sin(a)*p*slow}f.vy=f.big?8.8:rr(4,5.2);f.air=true;f.ty=Math.atan2(-Math.cos(a),-Math.sin(a));f.st=see?(f.big?rr(1.1,1.6):rr(.55,1)):rr(1.4,3.2)}}
   if(f.air||f.vy>0)f.vy-=(f.big?15:14)*dt;let nx=f.x+f.vx*dt,nz=f.z+f.vz*dt;if(gH(nx,nz)>f.y+1.1&&!f.big){f.vx=f.vz=0;nx=f.x;nz=f.z}f.x=nx;f.z=nz;if(!f.air){f.vx*=Math.exp(-dt*6);f.vz*=Math.exp(-dt*6)}K.bump(f,f.big?.6:f.r*.7);
   for(const g of foes.values())if(g!==f&&!f.big){const ex=f.x-g.x,ez=f.z-g.z,e=hyp(ex,ez),m=(f.r+g.r)*.95;if(e<m&&e>.01){f.x+=ex/e*(m-e)*.5;f.z+=ez/e*(m-e)*.5}}
@@ -210,7 +209,8 @@ function tick(dt){time+=dt;K.U.t.value=time;for(let i=later.length-1;i>=0;i--){c
  // 쓰러진 친구 돕기
  const dn=!me.down&&[...pals.values()].find(p=>p.down&&hyp(p.x-me.x,p.z-me.z)<2.4);if(dn){rv+=dt;if(rv>2){rv=0;const m=['rv',dn.pid];if(host){for(const l of net.links.values())if(l.pid===dn.pid)l.send(JSON.stringify(['rv']))}else net?.tell(m)}}else rv=0;
  // 날아가는 마법
- for(let i=shots.length-1;i>=0;i--){const q=shots[i],p=q.m.position;q.l-=dt;let end=q.l<=0;q.v.y-=q.g*dt;for(let n=0;n<3&&!end;n++){p.addScaledVector(q.v,dt/3);for(const f of foes.values())if(!f.dead&&!f.gone&&hyp(f.x-p.x,f.y+f.r*.75-p.y,f.z-p.z)<f.r*1.12+.14){end=true;if(q.own){if(q.el===1){for(const g of foes.values())if(hyp(g.x-p.x,g.z-p.z)<g.r+1.5)hit(g,1,g===f?15:8,{kx:q.v.x,kz:q.v.z})}else hit(f,q.el,q.el?5:12,{chill:q.el?0:.34,kx:q.v.x,kz:q.v.z})}break}
+ for(let i=shots.length-1;i>=0;i--){const q=shots[i],p=q.m.position;q.l-=dt;let end=q.l<=0;q.v.y-=q.g*dt;for(const f of foes.values())if(f.big&&!f.dead&&!f.gone){const ax=f.x-p.x,ay=f.y+f.r*.75-p.y,az=f.z-p.z,m=hyp(ax,ay,az);if(m<7.5&&ax*q.v.x+ay*q.v.y+az*q.v.z>0){const w=q.v.length(),k=clamp(dt*11);q.v.set(lerp(q.v.x,ax/m*w,k),lerp(q.v.y,ay/m*w,k),lerp(q.v.z,az/m*w,k)).setLength(w)}} // 대왕 젤리 곁을 지나는 마법은 살짝 휘어 맞는다
+ for(let n=0;n<3&&!end;n++){p.addScaledVector(q.v,dt/3);for(const f of foes.values())if(!f.dead&&!f.gone&&hyp(f.x-p.x,f.y+f.r*.75-p.y,f.z-p.z)<f.r*(f.big?1.4:1.12)+.14){end=true;if(q.own){if(q.el===1){for(const g of foes.values())if(hyp(g.x-p.x,g.z-p.z)<g.r+1.5)hit(g,1,g===f?15:8,{kx:q.v.x,kz:q.v.z})}else hit(f,q.el,q.el?5:12,{chill:q.el?0:.34,kx:q.v.x,kz:q.v.z})}break}
    const wy=surf(p.x,p.z);let wall=Z.wallP(W,p)?1:0;if(!end)for(const t of Z.aimT(W))if((!t.e||t.e.includes(q.el))&&hyp(t.x-p.x,t.y-p.y,t.z-p.z)<t.ar*.9){end=true;q.dev=t;break} // 조준이 붙은 장치에는 반드시 맞는다
    for(const s of K.near(p.x,p.z))if(hyp(s.x-p.x,s.z-p.z)<s.r*.85&&p.y<s.q)wall=1;if(!end&&(p.y<wy||wall)){end=true;if(p.y<wy+.2){paint(q.el,p.x,p.z,[1.2,1.4,1.1][q.el]);if(!q.el)for(let c=0;c<3;c++)X.crystal(p.x+rr(-.25,.25),p.z+rr(-.25,.25),rr(.2,.5),rr(.5,.8),{tx:rr(-.5,.5),tz:rr(-.5,.5),life:1.6})}}
    if(end&&q.l>0){if(q.own)q.dev?touchAt(q.el,q.dev.x,q.dev.z,.4,q.dev.y):touchAt(q.el,p.x,p.z,q.el===1?1.3:.9,p.y);const fr=hyp(p.x-me.x,p.z-me.z)>45;if(q.el===1)E.fireHit(p.x,p.y,p.z,fr);else if(q.el===2)E.waterHit(p.x,p.y,p.z,fr);else X.shards(p.x,p.y,p.z,8,3)}}
