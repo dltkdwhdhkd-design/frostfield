@@ -5,7 +5,7 @@ import {ZN} from './zones.js';
 import {josa} from './settings.js';
 import {Net} from './net.js';
 import {A,mute,audio} from './audio.js';
-import {startClass,setHold,held,running,show,lateNames} from './class.js';
+import {startClass,setHold,held,running,show,lateNames,retryLate} from './class.js';
 const TVID='tv'+Math.random().toString(36).slice(2,9),rooms=[];let act=null,api=null,turnOn=false,turnT=0,uiT=0;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const mmss=t=>`${t/60|0}분 ${String(t%60).padStart(2,'0')}초`,cnt=r=>r.w?r.w[1].reduce((a,b)=>a+b,0):0;
@@ -26,7 +26,7 @@ const byG=g=>rooms.find(r=>r.g===g),cls={room(g,code){let r=byG(g);if(!r){r={g,l
 function select(r){act=r;turnT=0;if(r.st==='on')api.on(r);else api.off();draw()}
 const tell=t=>$('tverr').textContent=t;
 const status=r=>{if(r.g&&r.st!=='on')return [r.w?'방장을 바꾸는 중입니다.':'모둠이 들어가는 중입니다.',r.w?'bad':''];if(r.st==='wait')return ['연결하는 중입니다. 최대 15초쯤 걸립니다.',''];if(r.st==='no')return [r.err,'bad'];if(r.st==='lost')return ['연결이 끊겨 다시 잇는 중입니다.','bad'];if(r.st==='end')return ['방장이 방을 닫았습니다.','bad'];const w=r.w,b=r.boss;if(!w)return ['',''];if(w[5]===2)return [`${josa(zn(r).n,'을','를')} 끝냈습니다. ${mmss(w[6])}`,'good'];if(b){const s=(b[10]|0)>>5&3;return [`대왕 젤리 ${s||1}단계, 체력 ${b[6]}%`,'hot']}if(w[5]===1)return ['관문이 열렸습니다.','hot'];const q=w[6]-(r.at||0);return q>=300?[`${q/60|0}분째 새 봉인석이 없습니다.`,'bad']:[`관문까지 ${Math.max(0,zn(r).need-cnt(r))}개`,'']};
-function draw(){const box=$('tvl');box.textContent='';$('tve').hidden=rooms.length>0;{const L=lateNames(),e=$('tvw');e.hidden=!L.length;e.textContent=L.length?`아직 모둠에 못 들어간 학생 ${L.length}명: ${L.join(', ')}`:''}$('tvhold').hidden=!running();$('tvhold').textContent=held()?'이어서 하기':'모두 잠깐 멈추기';$('tvhold').setAttribute('aria-pressed',held());
+function draw(){const box=$('tvl');box.textContent='';$('tve').hidden=rooms.length>0;{const L=lateNames(),e=$('tvw');e.hidden=$('tvre').hidden=!L.length;e.textContent=L.length?`아직 모둠에 못 들어간 학생 ${L.length}명: ${L.join(', ')}`:''}$('tvhold').hidden=!running();$('tvhold').textContent=held()?'이어서 하기':'모두 잠깐 멈추기';$('tvhold').setAttribute('aria-pressed',held());
  for(const r of rooms){const on=r===act,c=el('div','rm'+(on?' on':'')),b=el('button','rh');b.append(el('b','',r.label||r.code),el('span','',r.st==='on'&&r.w?mmss(r.w[6]):''));b.setAttribute('aria-pressed',on);b.onclick=()=>{select(r);b.blur()};c.append(b);
   const x=el('button','rx','빼기');x.setAttribute('aria-label',`${r.code} 방 빼기`);x.onclick=()=>remove(r);if(!r.g)c.append(x);
   if(r.w&&(r.st==='on'||r.st==='lost')){const d=el('div','dots');r.w[1].forEach((v,i)=>{const q=el('i',v?'d':'');q.title=zn(r).seals[i];d.append(q)});d.append(el('span','',`${zn(r).n} ${cnt(r)} / ${zn(r).seals.length}`));c.append(d)}
@@ -41,7 +41,7 @@ function tabs(){const box=$('tvt');box.textContent='';const live=act?.st==='on',
 const cap=()=>{const p=api.who();$('tvc').textContent=act?.st==='on'?`${act.label||act.code+'번 방'}${p?' · '+p:''}`:''};
 function clean(v){document.body.classList.toggle('clean',v);api.shift(v?0:$('tv').offsetWidth);$('tvs').hidden=!v}
 export function watchTick(dt){if(!$('cls').hidden)return;if((uiT-=dt)<=0){uiT=1;if(!document.querySelector('#tvl button:active,#tvt button:active,#tvl button:focus-visible,#tvt button:focus-visible'))draw()}cap();if(!turnOn)return;const L=rooms.filter(r=>r.st==='on');if(L.length>1&&(turnT+=dt)>20){select(L[(L.indexOf(act)+1)%L.length])}}
-export function startWatch(a){api=a;if(!A.mute)mute();$('tv').hidden=$('tvb').hidden=false;$('tvf').onsubmit=e=>{e.preventDefault();add($('tvi').value);$('tvi').value=''};$('tvturn').onclick=e=>{turnOn=!turnOn;turnT=0;e.target.blur();draw()};$('tvs').onclick=()=>clean(false);$('tvcls').onclick=()=>show(true);$('tvhold').onclick=()=>{setHold(!held());draw()};
+export function startWatch(a){api=a;if(!A.mute)mute();$('tv').hidden=$('tvb').hidden=false;$('tvf').onsubmit=e=>{e.preventDefault();add($('tvi').value);$('tvi').value=''};$('tvturn').onclick=e=>{turnOn=!turnOn;turnT=0;e.target.blur();draw()};$('tvs').onclick=()=>clean(false);$('tvre').onclick=e=>{retryLate();e.target.blur()};$('tvcls').onclick=()=>show(true);$('tvhold').onclick=()=>{setHold(!held());draw()};
  addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.repeat||!$('cls').hidden)return;const c=e.code,on=rooms.filter(r=>r.st==='on');if(c==='Tab'&&!act)return;if(c==='KeyH')clean(!document.body.classList.contains('clean'));if(c==='KeyM'||c==='Tab'&&document.body.classList.contains('clean')){e.preventDefault();if(act)api.map()}if(c==='Digit0')api.look('auto');if(/Digit[1-4]/.test(c)&&act?.pl?.[c[5]-1])api.look(act.pl[c[5]-1][0]);if((c==='ArrowDown'||c==='ArrowUp')&&on.length){e.preventDefault();select(on[(on.indexOf(act)+(c==='ArrowDown'?1:on.length-1)+on.length)%on.length])}tabs()});
  addEventListener('resize',()=>clean(document.body.classList.contains('clean')));addEventListener('pagehide',()=>rooms.forEach(r=>r.net?.close()));clean(false);let s=params.get('rooms')||'';try{s+=','+(sessionStorage.getItem('ff-rooms')||'')}catch{}if(/\d{4}/.test(s))add(s);draw();startClass(cls)}
 export const roomsNow=()=>rooms;

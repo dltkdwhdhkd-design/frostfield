@@ -18,6 +18,9 @@ export const fbm=(x,y)=>vn(x,y)*.5+vn(x*2.1+5,y*2.1)*.27+vn(x*4.3,y*4.3+9)*.15+v
 export const params=new URLSearchParams(location.search), ios=/iPad|iPhone|Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
 export let touch=matchMedia('(pointer:coarse)').matches||ios;export const setTouch=v=>{touch=v;document.body.classList.toggle('touch',v)}; // 터치 노트북은 놀다가도 바뀐다
 
+/* 패드에 저장된 예전 화면이 뜨면 스스로 새 버전으로 바꾼다. 버전이 섞이면 모둠에 못 들어가는 학생이 생긴다 */
+export const VER=+new URL(import.meta.url).searchParams.get('v')||0;
+export async function update(want=0){try{const r=await Promise.race([fetch(location.href.split('#')[0],{cache:'reload'}),new Promise((_,n)=>setTimeout(n,5000))]),v=+((await r.text()).match(/base\.js\?v=(\d+)/)||[])[1]||0;if(v>VER&&sessionStorage.getItem('ff-ver')!==String(v)){sessionStorage.setItem('ff-ver',v);location.reload();return true}}catch{}return false}
 export const cv=document.createElement('canvas');document.body.prepend(cv);
 /* 그래픽을 켤 수 없는 기기에서도 교사 화면은 수업 방을 이어 가야 하므로, 그리지 않는 가짜로 대신한다 */
 export let noGL=false;const mkRen=()=>{try{return new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'})}catch(e){noGL=true;const f=()=>{};return {shadowMap:{},info:{},setPixelRatio:f,setSize:f,render:f,setRenderTarget:f,compileAsync:async()=>{},getContext:()=>({getExtension:()=>null,getParameter:()=>'',isContextLost:()=>true})}}};
