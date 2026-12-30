@@ -53,7 +53,7 @@ body{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscro
 @media(max-height:560px){#mh{grid-template-columns:repeat(9,1fr);gap:4px;max-width:none}#mh button{font-size:10px}#mw{max-width:78%}}
 @media(orientation:portrait){.touch.play #rot{display:grid;place-items:center;position:fixed;inset:0;z-index:9;background:#0d2a3af2;font-size:22px}}
 /* 교사용 중계 화면 */
-#bk{align-self:flex-start;background:var(--sun);color:var(--deep);font-weight:700;font-size:18px}#bk[hidden]{display:none}#tmake{border-bottom:3px solid var(--sun)}#clx{margin-top:auto;font-size:15px}
+#bk,#tbk{align-self:flex-start;background:var(--sun);color:var(--deep);font-weight:700;font-size:18px}#bk[hidden],#tbk[hidden]{display:none}#tmake{border-bottom:3px solid var(--sun)}#clx{margin-top:auto;font-size:15px}
 #tv{position:fixed;left:0;top:0;bottom:0;width:300px;z-index:6;background:#0b2533ee;padding:18px 16px;overflow:auto;display:flex;flex-direction:column;gap:10px;touch-action:auto}#tv[hidden],#tvb[hidden],#tvs[hidden],#tve[hidden]{display:none}#tv h2{font:700 22px/1.3 "Gowun Batang",serif;margin:0}#tv p{margin:0;font-size:15px}#tve{display:grid;gap:8px;opacity:.9}
 #tvf{display:flex}#tvf input{flex:1;min-width:0;width:auto;border-radius:4px 0 0 4px;font-size:18px}#tvf button{background:var(--ice);color:var(--deep);font-weight:700;border-radius:0 4px 4px 0;min-height:46px}#tverr{color:var(--sun)}#tverr:empty{display:none}
 #tvturn{font-size:15px;background:#1d4a60}#tvturn[aria-pressed=true]{background:var(--ice);color:var(--deep);font-weight:600}
@@ -89,3 +89,4 @@ body{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscro
 /* 좁은 컴퓨터 창: 마법 바꾸는 줄이 가운데 마법 단추 밑으로 들어가지 않게 */
 @media(max-width:830px){body:not(.touch) #bars{width:calc(50vw - 137px)}body:not(.touch) #els button{padding:0 1px;font-size:12px}}
 @media(max-width:560px){body:not(.touch) #bars{width:min(280px,60vw);bottom:96px}}
+#gl{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:9;display:flex;gap:14px;align-items:center;background:#0b2533;color:#fff;padding:12px 16px;border-radius:4px;font-size:17px;max-width:92vw}#gl[hidden]{display:none}#glb{background:var(--sun);color:var(--deep);font-weight:700;flex:none}

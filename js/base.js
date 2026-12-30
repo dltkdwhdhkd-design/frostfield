@@ -19,7 +19,9 @@ export const params=new URLSearchParams(location.search), ios=/iPad|iPhone|Macin
 export let touch=matchMedia('(pointer:coarse)').matches||ios;export const setTouch=v=>{touch=v;document.body.classList.toggle('touch',v)}; // 터치 노트북은 놀다가도 바뀐다
 
 export const cv=document.createElement('canvas');document.body.prepend(cv);
-export const ren=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
+/* 그래픽을 켤 수 없는 기기에서도 교사 화면은 수업 방을 이어 가야 하므로, 그리지 않는 가짜로 대신한다 */
+export let noGL=false;const mkRen=()=>{try{return new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'})}catch(e){noGL=true;const f=()=>{};return {shadowMap:{},info:{},setPixelRatio:f,setSize:f,render:f,setRenderTarget:f,compileAsync:async()=>{},getContext:()=>({getExtension:()=>null,getParameter:()=>'',isContextLost:()=>true})}}};
+export const ren=mkRen();
 ren.shadowMap.enabled=true;ren.shadowMap.autoUpdate=false;ren.shadowMap.type=T.PCFSoftShadowMap;ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.02;
 export const ov=document.createElement('canvas');ov.id='ov';cv.after(ov);
 export const scene=new T.Scene(),cam=new T.PerspectiveCamera(58,1,.08,900);scene.add(cam);
@@ -38,12 +40,12 @@ const LV=[{px:.55,g:.1,leaf:.4,sh:0,post:0},{px:.8,g:.24,leaf:.6,sh:0,post:0},{p
 export const Q={lv:touch?1:3,auto:true,rs:1,px:1,onset:[]};
 export function setQ(lv,auto=Q.auto){Q.lv=lv;Q.auto=auto;const q=LV[lv];if(!auto)Q.rs=1;Q.px=Math.min(devicePixelRatio||1,q.px)*Q.rs;Q.g=q.g;Q.leaf=q.leaf;Q.post=q.post;
   sun.castShadow=q.sh>0;if(q.sh){sun.shadow.mapSize.set(q.sh,q.sh);sun.shadow.map?.dispose();sun.shadow.map=null}
-  if(q.post&&!comp)mkComp();Q.onset.forEach(f=>f());size()}
+  if(q.post&&!comp&&!noGL)mkComp();Q.onset.forEach(f=>f());size()}
 export function size(){const w=innerWidth,h=innerHeight;ren.setPixelRatio(Q.px);ren.setSize(w,h,false);if(comp){comp.setPixelRatio(Q.px);comp.setSize(w,h)}cam.aspect=w/h;if(Q.shift)cam.setViewOffset(w,h,-Q.shift/2,0,w,h);else cam.clearViewOffset();cam.updateProjectionMatrix();ov.width=w;ov.height=h}
 addEventListener('resize',size);addEventListener('ff-size',size);
-let fr=0;export const render=()=>{ren.shadowMap.needsUpdate=!sun.shadow.map||++fr%2===0;Q.post?comp.render():ren.render(scene,cam)}; // 그림자는 두 번에 한 번 새로 그린다
+let fr=0;export const render=()=>{ren.shadowMap.needsUpdate=!sun.shadow.map||++fr%2===0;Q.post&&comp?comp.render():ren.render(scene,cam)}; // 그림자는 두 번에 한 번 새로 그린다
 /* 처음 쓰는 마법이나 젤리에서 멈칫하지 않게 미리 준비한다 */
-export const ready=()=>{ren.setRenderTarget(Q.post?comp.renderTarget1:null);const p=ren.compileAsync(scene,cam);ren.setRenderTarget(null);return Promise.race([p,new Promise(r=>setTimeout(r,6000))]).catch(()=>{})};
+export const ready=()=>{if(noGL||ren.getContext().isContextLost())return Promise.resolve();ren.setRenderTarget(Q.post&&comp?comp.renderTarget1:null);const p=ren.compileAsync(scene,cam);ren.setRenderTarget(null);return Promise.race([p,new Promise(r=>setTimeout(r,6000))]).catch(()=>{})};
 /* 자동 화질. 먼저 해상도를 조금 낮추고, 그래도 느리면 화질 단계를 낮춘다. 단계를 바꾸면 잠깐 멈추므로 알맞은 단계를 기기에 적어 두고 다음에는 거기서 시작한다 */
 const ST=[[0,.86],[0,1],[1,.74],[1,.87],[1,1],[2,.86],[2,1],[3,1]];
 let fa=0,fn=0,good=0,si=7,top=7,skip=0,goal=46,was=0,flat=0;export let fps=60;
@@ -52,7 +54,9 @@ function go(i){si=clamp(i,0,7);const [l,r]=ST[si];Q.rs=r;skip=1;if(l!==Q.lv)setQ
 function guess(){if(self.TEST)return touch?4:7;let n='';try{const g=ren.getContext(),e=g.getExtension('WEBGL_debug_renderer_info');n=String(g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER))}catch{}
  return /swiftshader|llvmpipe|basic render|software/i.test(n)?0:/NVIDIA|GeForce|RTX|GTX|Radeon (RX|Pro)|Apple M/i.test(n)?7:touch||/Mali|Adreno|PowerVR|UHD|HD Graphics|Celeron/i.test(n)?4:6}
 export function autoQ(){let k=null;try{k=localStorage.getItem('ff-qs')}catch{}Q.auto=true;Q.lv=-1;top=touch?6:7;good=flat=0;goal=46;go(k!=null&&k>=0&&k<8?Math.min(+k,top):guess())}
-export function adapt(d){if(d>.5)return;fa+=d;fn++;if(fa<1.5)return;fps=Math.round(fn/fa);fa=fn=0;if(!Q.auto||document.hidden)return;if(skip>0){skip--;return}
+/* 그래픽이 끊기면 화질을 낮춰 두고, 돌아오면 이어서 그린다 */
+export function glWatch(f){cv.addEventListener('webglcontextlost',()=>{top=Math.min(top,Math.max(0,si-2),4);try{localStorage.setItem('ff-qs',top);if(!Q.auto){localStorage.setItem('ff-q','auto')}}catch{}f(true)});cv.addEventListener('webglcontextrestored',()=>{Q.auto=true;Q.lv=-1;go(top);f(false)});if(noGL)f(true)}
+export function adapt(d){if(noGL||ren.getContext().isContextLost())return;if(d>.5)return;fa+=d;fn++;if(fa<1.5)return;fps=Math.round(fn/fa);fa=fn=0;if(!Q.auto||document.hidden)return;if(skip>0){skip--;return}
  if(fps<goal&&si>0){if(was){flat=fps<was*1.07?flat+1:0;if(flat>1&&fps>24){goal=fps-6;top=Math.min(7,si+2);was=flat=0;return go(si+2)}}was=fps;good=0;top=si-1;return go(si-(fps<goal*.5?2:1))} // 낮춰도 빨라지지 않으면 화질 탓이 아니다
  was=flat=0;if(++good===3)try{localStorage.setItem('ff-qs',si)}catch{}if(fps>=57&&si<top&&good>=6){good=0;go(si+1)}}
 
