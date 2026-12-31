@@ -23,15 +23,16 @@ export const forget=()=>mem.set('ff-class',null); // 들어가지 못하면 다�
 let lob=null,api=null,my=null,code='',L=null,me=-1,cur=null,host=0,gone=false;
 const wait=t=>new Promise(r=>setTimeout(r,t)),stat=t=>$('lbs').textContent=t;
 const mine=()=>L?.m.find(q=>q[0]===me),hook=n=>n.on={msg:(l,m)=>got(m),join(){},leave(){},lost:again,note(){}};
-export function enter(a,net,c,hello,m){api=a;lob=net;code=c;my=hello;gone=false;keep({c,n:hello.n,e:hello.e});hook(net);hub.tx=(c,s)=>lob?.tell(['hx',c,s]);hub.back=(to,c,s)=>lob?.tell(['hy',to,c,s]);hub.fast=()=>lob?.via==='직접';$('title').style.display='none';$('lobby').hidden=false;apply(m[1]);lob.tell(['pf',power()-(touch?250:0)]);lob.tell(['in']);if((m[1].v|0)>VER)update()}
-setInterval(()=>{if(lob&&!gone&&!document.hidden)lob.tell(['pf',power()-(touch?250:0)])},9000); // 방장은 빠른 기기가 맡는다
+export function enter(a,net,c,hello,m){api=a;lob=net;code=c;my=hello;gone=false;keep({c,n:hello.n,e:hello.e});hook(net);hub.tx=(c,s)=>lob?.tell(['hx',c,s]);hub.back=(to,c,s)=>lob?.tell(['hy',to,c,s]);hub.fast=()=>lob?.via==='직접';$('title').style.display='none';$('lobby').hidden=false;apply(m[1]);pf();lob.tell(['in']);if((m[1].v|0)>VER)update()}
+let rdy=-1;const pf=()=>lob?.tell(['pf',power()-(touch?250:0)+(rdy>=0?1000:0),rdy]);export const prepared=z=>{rdy=z;pf()},heavy=ms=>lob?.busy(ms);
+setInterval(()=>{if(lob&&!gone&&!document.hidden)pf()},9000); // 방장은 빠른 기기가 맡는다
 export const inClass=()=>!!lob||!!L&&!gone;
-async function again(){if(gone)return;stat('선생님 화면과 연결이 끊겨 다시 잇는 중입니다.');while(!gone){await wait(2500);const n=new Net;hook(n);try{const m=await n.join(code,{...my,g:mine()?.[3]||0,h:mine()?.[5]||0,cur,host});if(m[0]!=='class'){n.close();continue}lob=n;apply(m[1]);n.tell(['in']);if(cur&&api.via())n.tell(['st',api.via()]);return}catch{}}}
-function got(m){const k=m[0];if(k==='hx')return hub.toHost(m[1],m[2],m[3]);if(k==='hy')return hub.toGuest(m[1],m[2]);if(k==='lb')apply(m[1]);if(k==='go')go(m[1]);if(k==='re'&&api.re(m[1]))lob.tell(['st',api.via()]);if(k==='no'){stat(m[1]);api.say(m[1])}if(k==='home'){gone=true;lob.close();location.reload()}if(k==='kick'){gone=true;keep(null);mem.set('ff-sid',null);mem.set('ff-rl',null);lob?.close();location.href=location.pathname}}
-async function go(o){if(o.code===cur&&!o.again)return;cur=o.code;host=o.host?1:0;$('lobby').hidden=true;const c=cur,ok=await api.party(o);if(c!==cur)return;if(ok){if(host)lob.tell(['ready',c]);lob.tell(['st',api.via()])}else if(ok===false)partyLost()}
+async function again(){if(gone)return;stat('선생님 화면과 연결이 끊겨 다시 잇는 중입니다.');while(!gone){await wait(2500);const n=new Net;hook(n);try{const m=await n.join(code,{...my,g:mine()?.[3]||0,h:mine()?.[5]||0,cur,host});if(m[0]!=='class'){n.close();continue}lob=n;apply(m[1]);pf();n.tell(['in']);if(cur&&api.via())n.tell(['st',api.via()]);return}catch{}}}
+function got(m){const k=m[0];if(k==='hx')return hub.toHost(m[1],m[2],m[3]);if(k==='hy')return hub.toGuest(m[1],m[2]);if(k==='gone')return hub.gone(m[1]);if(k==='lb')apply(m[1]);if(k==='go')go(m[1]);if(k==='re'&&api.re(m[1]))lob.tell(['st',api.via()]);if(k==='no'){stat(m[1]);api.say(m[1])}if(k==='home'){gone=true;lob.close();location.reload()}if(k==='kick'){gone=true;keep(null);mem.set('ff-sid',null);mem.set('ff-rl',null);lob?.close();location.href=location.pathname}}
+async function go(o){if(o.code===cur&&!o.again)return;cur=o.code;host=o.host?1:0;if(lob)lob.born=performance.now();$('lobby').hidden=true;const c=cur,ok=await api.party(o);if(c!==cur)return;if(ok){if(host)lob.tell(['ready',c]);lob.tell(['st',api.via()])}else if(ok===false)partyLost()}
 /* 같이 놀던 방이 끊겼다: 선생님 화면에 새 방장을 물어본다 */
 let askT=0;export function partyLost(){clearInterval(askT);const c=cur;cur=null;lob?.tell(['lost',c]);askT=setInterval(()=>{if(cur||gone)return clearInterval(askT);lob?.tell(['lost',c])},4000)}
-function apply(o){if(o.i!=null)me=o.i;L={...o,i:undefined};const q=mine();if(q){my.e=q[2];keep({c:code,n:my.n,e:q[2],g:q[3],h:q[5]||0});api.el(q[2])}api.hold(!!o.h);if(!$('lobby').hidden)draw();if(!$('helpw').hidden)helpDraw()}
+function apply(o){if(o.i!=null)me=o.i;L={...o,i:undefined};const q=mine();if(q){my.e=q[2];keep({c:code,n:my.n,e:q[2],g:q[3],h:q[5]||0});api.el(q[2])}api.hold(!!o.h);if(o.z!=null&&!o.s)api.prep(o.z);if(!$('lobby').hidden)draw();if(!$('helpw').hidden)helpDraw()}
 /* 다른 모둠 돕기 */
 export const helping=()=>mine()?.[5]||0,canHelp=won=>!!L?.s&&!!lob&&(helping()>0||won&&L.n>1);
 export function openHelp(){if(helping())return lob?.tell(['help',0]);$('helpw').hidden=false;document.exitPointerLock?.();helpDraw()}
